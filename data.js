@@ -669,6 +669,213 @@ window.PORTFOLIO_DATA = {
   ],
   "settings": {
     "homeProjects": 4,
-    "homeExperience": 3
+    "homeExperience": 3,
+    "openToWork": {
+      "enabled": true,
+      "tone": "green",
+      "until": "",
+      "text": {
+        "id": "Terbuka untuk magang & kerja penuh waktu mulai Januari 2027",
+        "en": "Open to internships & full-time roles from January 2027",
+        "ja": "2027年1月からインターン・正社員の機会を募集中",
+        "ar": "متاح لفرص التدريب والعمل بدوام كامل من يناير 2027"
+      }
+    }
+  },
+  "cv": {
+    "profile": {
+      "name": "Danish Ubaidillah Ramadhan",
+      "headline": "Software Developer · Flutter & Full-Stack Web",
+      "phone": "+62 822-2083-3878",
+      "email": "urneizzhe@gmail.com",
+      "location": "Suko Anyar, Ngoro, Mojokerto, East Java 61385, Indonesia",
+      "links": [
+        {
+          "label": "github.com/Danishur",
+          "url": "https://github.com/Danishur"
+        },
+        {
+          "label": "instagram.com/ur.neizzhe",
+          "url": "https://www.instagram.com/ur.neizzhe/"
+        },
+        {
+          "label": "Portfolio",
+          "url": "https://nzportof-nishas.urneizzhe.workers.dev/"
+        }
+      ]
+    },
+    "summary": "Software developer trained at IDN Backpacker School, with hands-on experience in mobile development with Flutter and full-stack web development with Laravel, React, and Node.js. Completed the school's flagship Backpacker Program to 20 countries. Currently an App Developer intern at PT Arumi Solusi Negeri, building an internal purchasing application, and have delivered a freelance e-commerce website for a client.",
+    "skills": [
+      "Flutter",
+      "Dart",
+      "Laravel",
+      "PHP",
+      "React",
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Bootstrap",
+      "MySQL",
+      "Firebase"
+    ],
+    "education": [
+      {
+        "title": "IDN Backpacker School — Full-Stack Developer Program",
+        "period": "2024 – 2026",
+        "bullets": [
+          "Intensive training in web, mobile, and full-stack development.",
+          "Completed the school's flagship Backpacker Program to 20 countries."
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "title": "Schedule AI — AI-Powered Schedule Generator",
+        "tech": "Flutter, Dart, Claude API",
+        "period": "2026",
+        "bullets": [
+          "Daily schedule generator that orders tasks by priority, deadline, and the user's working hours.",
+          "Includes task management, schedule history, and a local fallback when the API is unavailable.",
+          "Grade 12 school project."
+        ],
+        "link": "https://github.com/Danishur/Schedule-AI---AI-Powered-Schedule-Generator"
+      },
+      {
+        "title": "OurCampus Wallet",
+        "tech": "Flutter, Firebase, SQLite, OCR",
+        "period": "2025",
+        "bullets": [
+          "Financial management app for students with expense tracking, budget planning, payment reminders, and receipt scanning via OCR.",
+          "Grade 11 school project."
+        ],
+        "link": "https://github.com/Danishur/-OurCampus_Wallet"
+      },
+      {
+        "title": "OurNews — News App",
+        "tech": "Flutter, Dart, Firebase, SQLite",
+        "period": "2025",
+        "bullets": [
+          "News app delivering the latest information across categories with a minimalist, reader-friendly interface.",
+          "Grade 11 school project."
+        ],
+        "link": "https://github.com/Danishur/ournews_app"
+      }
+    ],
+    "experience": [
+      {
+        "title": "App Developer Intern",
+        "org": "PT Arumi Solusi Negeri, Gresik",
+        "period": "Aug 15 – Dec 31, 2026",
+        "tech": "Flutter, Dart, MySQL, Provider",
+        "bullets": [
+          "Developing an internal purchasing application covering Customer, Vendor, Material, RFQ, and Export workflows.",
+          "Built the Customer module with multiple PICs per customer, searchable dropdown forms, and a relational database design.",
+          "Managed application state with Provider."
+        ],
+        "link": "https://github.com/Danishur/arumi_purchasing"
+      },
+      {
+        "title": "IT Support Intern",
+        "org": "PT Indowire Surabaya",
+        "period": "Jul 27 – Aug 15, 2026",
+        "tech": "",
+        "bullets": [
+          "Provided day-to-day IT support, troubleshooting hardware, network, and software issues for employees."
+        ],
+        "link": ""
+      },
+      {
+        "title": "Web Developer (Freelance)",
+        "org": "Berkah Samudera Farm",
+        "period": "2026",
+        "tech": "Laravel, PHP, Vite",
+        "bullets": [
+          "Designed and built an e-commerce website for selling Boer goats."
+        ],
+        "link": "https://berkahsamuderafarm.com"
+      },
+      {
+        "title": "Full-Stack E-Commerce Developer",
+        "org": "Royal Snack (Freelance / Group Project)",
+        "period": "2026",
+        "tech": "React, Node.js, Express, SQLite",
+        "bullets": [
+          "Built a React + Vite storefront with a product catalog, shopping cart, and order history.",
+          "Developed a REST API with JWT authentication, server-side stock and price validation, and payment proof upload.",
+          "Built an admin dashboard for order management, payment confirmation, and product CRUD.",
+          "Collaborated with a team in a group project."
+        ],
+        "link": "https://github.com/samrafif/Royal-Snack-main"
+      },
+      {
+        "title": "IT Trainer — Web Development",
+        "org": "SMK Hiro (Volunteer)",
+        "period": "April 2025 · 3 Days",
+        "tech": "",
+        "bullets": [
+          "Ran an intensive HTML, CSS, and JavaScript workshop for 50+ vocational high school students.",
+          "Connected programming concepts to real industry needs through project-based activities."
+        ],
+        "link": ""
+      },
+      {
+        "title": "IT Trainer — Web Development",
+        "org": "SMK Islam Insan Mulia (Volunteer)",
+        "period": "January 2025 · 3 Days",
+        "tech": "",
+        "bullets": [
+          "Conducted web development training for 33+ vocational students, tailored to technical education pathways.",
+          "Built foundational coding skills through practical, outcome-focused sessions."
+        ],
+        "link": ""
+      },
+      {
+        "title": "IT Trainer — Web Development",
+        "org": "SMAN 78 Jakarta (Volunteer)",
+        "period": "January 2025 · 1 Week",
+        "tech": "",
+        "bullets": [
+          "Trained 110+ students across 5 classes in web development.",
+          "Developed a project-based curriculum covering HTML and CSS fundamentals to promote digital literacy."
+        ],
+        "link": ""
+      },
+      {
+        "title": "IT Trainer — Web Development",
+        "org": "PT. Sidik (Corporate Training)",
+        "period": "November 2024 · 3 Days",
+        "tech": "",
+        "bullets": [
+          "Delivered a 3-day corporate training on HTML, CSS, and JavaScript for 5+ company professionals.",
+          "Designed hands-on projects and exercises to improve digital productivity in the workplace."
+        ],
+        "link": ""
+      }
+    ],
+    "softSkills": [
+      "Problem Solving",
+      "Teamwork",
+      "Adaptability",
+      "Time Management",
+      "Attention to Detail",
+      "Eagerness to Learn"
+    ],
+    "certifications": [
+      {
+        "issuer": "HackerRank",
+        "title": "REST API (Intermediate)",
+        "date": "March 2026",
+        "detail": "Certificate ID: 03CE834D9FCB",
+        "link": ""
+      },
+      {
+        "issuer": "Dicoding",
+        "title": "Belajar Back-End Pemula dengan JavaScript",
+        "date": "October 18, 2025",
+        "detail": "",
+        "link": ""
+      }
+    ]
   }
 };
