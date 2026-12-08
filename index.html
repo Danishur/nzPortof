@@ -2582,9 +2582,299 @@
       html[dir="rtl"] .contact-items {
         flex-direction: row-reverse;
       }
+
+      /* ═══════════════════════════════════════
+         GEN-Z MOTION LAYER
+      ═══════════════════════════════════════ */
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, var(--primary), var(--cyan));
+        z-index: 10001;
+        pointer-events: none;
+      }
+
+      /* Hero title: per-letter reveal */
+      .hero-title .word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .hero-title .char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(60%) rotate(8deg);
+        animation: charIn 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 38ms + 150ms);
+        transition:
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          color 0.2s;
+      }
+      .hero-title.done .char {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+      .hero-title.done .char:hover {
+        transform: translateY(-10px) rotate(-6deg) scale(1.12);
+      }
+      .hero-title .line2.split {
+        background: none;
+        -webkit-text-fill-color: initial;
+      }
+      .hero-title .line2 .char {
+        color: var(--primary);
+        color: color-mix(
+          in srgb,
+          var(--primary),
+          var(--cyan) calc(var(--t, 0) * 100%)
+        );
+      }
+      @keyframes charIn {
+        from {
+          opacity: 0;
+          transform: translateY(60%) rotate(8deg);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Hero parallax layers */
+      .hero-photo-wrap,
+      .tech-orb {
+        transition: translate 0.25s ease-out;
+      }
+
+      /* Spinning sticker */
+      .spin-badge {
+        position: absolute;
+        top: 6px;
+        right: 4px;
+        width: 112px;
+        height: 112px;
+        z-index: 8;
+        pointer-events: none;
+      }
+      .spin-badge svg {
+        width: 100%;
+        height: 100%;
+        animation: orbitSpin 14s linear infinite;
+        overflow: visible;
+      }
+      .spin-badge text {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        fill: var(--text);
+      }
+      .spin-badge .sb-core {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.2rem;
+      }
+      @media (max-width: 768px) {
+        .spin-badge {
+          width: 84px;
+          height: 84px;
+          top: 0;
+          right: 0;
+        }
+      }
+
+      /* Marquee strip */
+      .marquee-section {
+        position: relative;
+        z-index: 3;
+        margin: 30px -4vw 50px;
+        padding: 26px 0;
+        background: var(--surface);
+        border-block: 1px solid var(--border-strong);
+        transform: rotate(-1.6deg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .marquee-row {
+        display: flex;
+        width: max-content;
+        will-change: transform;
+      }
+      .marquee-row + .marquee-row {
+        margin-top: 6px;
+      }
+      .marquee-set {
+        display: flex;
+        flex-shrink: 0;
+      }
+      .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 28px;
+        padding-right: 28px;
+        font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        line-height: 1.15;
+        color: transparent;
+        -webkit-text-stroke: 1.5px var(--text-muted);
+        transition: color 0.25s;
+        cursor: default;
+      }
+      .marquee-item.fill {
+        color: var(--text);
+        -webkit-text-stroke: 0;
+      }
+      .marquee-item:hover {
+        color: var(--primary);
+        -webkit-text-stroke: 0;
+      }
+      .marquee-item .star {
+        color: var(--cyan);
+        -webkit-text-stroke: 0;
+        font-size: 0.5em;
+      }
+
+      /* Spotlight glow card + new sticker */
+      .glow-card {
+        position: relative;
+      }
+      .glow-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+        background: radial-gradient(
+          420px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(0, 201, 224, 0.16),
+          rgba(255, 107, 53, 0.08) 40%,
+          transparent 70%
+        );
+      }
+      .glow-card:hover::after {
+        opacity: 1;
+      }
+      .new-sticker {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 3;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 5px 11px;
+        border-radius: 100px;
+        transform: rotate(6deg);
+        box-shadow: 0 4px 14px rgba(255, 107, 53, 0.4);
+        animation: stickerWiggle 3s ease-in-out infinite;
+      }
+      @keyframes stickerWiggle {
+        0%,
+        100% {
+          transform: rotate(6deg);
+        }
+        50% {
+          transform: rotate(-4deg) scale(1.06);
+        }
+      }
+
+      /* Placeholder project art (replace with a screenshot any time) */
+      .project-img.ph {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 4.2rem;
+      }
+      .project-img.ph i.ph-icon {
+        filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .project-card:hover .project-img.ph i.ph-icon {
+        transform: scale(1.15) rotate(-6deg);
+      }
+      .ph-arumi {
+        background:
+          radial-gradient(circle at 20% 20%, rgba(0, 201, 224, 0.55), transparent 55%),
+          linear-gradient(135deg, #0a2540, #0891b2);
+      }
+      .ph-berkah {
+        background:
+          radial-gradient(circle at 80% 15%, rgba(255, 107, 53, 0.6), transparent 55%),
+          linear-gradient(135deg, #2a1a0e, #7a3b12);
+      }
+
+      /* Timeline: drawing line + popping dots */
+      .timeline::before {
+        transform-origin: top;
+        transform: scaleY(var(--tl, 1));
+      }
+      .timeline-dot {
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .timeline-item.reveal:not(.visible) .timeline-dot {
+        transform: scale(0);
+      }
+      .timeline-item.visible .timeline-dot {
+        animation: dotPulse 2.6s ease-in-out infinite;
+      }
+      @keyframes dotPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 0 9px rgba(255, 107, 53, 0);
+        }
+      }
+      .live-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #16a34a;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spin-badge svg,
+        .new-sticker,
+        .timeline-item.visible .timeline-dot {
+          animation: none;
+        }
+        .hero-title .char {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+        .marquee-section {
+          transform: none;
+        }
+      }
     </style>
   </head>
   <body>
+    <div class="scroll-progress" id="scrollProgress"></div>
     <canvas id="cursor-trail"></canvas>
     <div class="cursor-core"></div>
     <div class="cursor-orbit-big"></div>
@@ -2833,19 +3123,19 @@
             </div>
             <div class="hero-stats">
               <div>
-                <div class="hero-stat-num orange">4+</div>
+                <div class="hero-stat-num orange" data-count="6" data-suffix="+">6+</div>
                 <div class="hero-stat-label" data-i18n="hero.stat1">
                   Projects
                 </div>
               </div>
               <div>
-                <div class="hero-stat-num cyan">20+</div>
+                <div class="hero-stat-num cyan" data-count="20" data-suffix="+">20+</div>
                 <div class="hero-stat-label" data-i18n="hero.stat2">
                   Countries
                 </div>
               </div>
               <div>
-                <div class="hero-stat-num orange">200+</div>
+                <div class="hero-stat-num orange" data-count="200" data-suffix="+">200+</div>
                 <div class="hero-stat-label" data-i18n="hero.stat3">
                   Students
                 </div>
@@ -2853,6 +3143,13 @@
             </div>
           </div>
           <div class="hero-image-wrap">
+            <div class="spin-badge" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="sbCircle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+                <text><textPath href="#sbCircle" textLength="270" lengthAdjust="spacing">AVAILABLE FOR HIRE • FLUTTER • LARAVEL •</textPath></text>
+              </svg>
+              <div class="sb-core"><i class="fas fa-arrow-down"></i></div>
+            </div>
             <div class="hero-orbit hero-orbit-1"></div>
             <div class="hero-orbit hero-orbit-2"></div>
             <div class="hero-orbit hero-orbit-3"></div>
@@ -2894,6 +3191,12 @@
       </a>
     </section>
 
+    <!-- MARQUEE -->
+    <div class="marquee-section" aria-hidden="true">
+      <div class="marquee-row" data-words="Flutter|Dart|Laravel|PHP|React|MySQL|Firebase|IT Support|Node.js"></div>
+      <div class="marquee-row" data-words="App Developer|Web Developer|IT Trainer|Freelancer|Global Explorer|Open to Work"></div>
+    </div>
+
     <!-- ABOUT -->
     <section id="about" class="section">
       <div class="container">
@@ -2907,13 +3210,13 @@
             </div>
             <div class="about-img-card">
               <div>
-                <div class="about-stat-num orange">20+</div>
+                <div class="about-stat-num orange" data-count="20" data-suffix="+">20+</div>
                 <div class="about-stat-text" data-i18n="hero.stat2">
                   Countries
                 </div>
               </div>
               <div>
-                <div class="about-stat-num cyan">200+</div>
+                <div class="about-stat-num cyan" data-count="200" data-suffix="+">200+</div>
                 <div class="about-stat-text" data-i18n="hero.stat3">
                   Students
                 </div>
@@ -3164,6 +3467,47 @@
           </button>
         </div>
         <div class="projects-grid">
+          <div class="project-card reveal " data-category="flutter">
+            <div class="project-img ph ph-arumi">
+              <!-- Mau pakai screenshot? ganti isi div ini dengan: <img src="assets/images/NAMA.png" alt="..." /> -->
+              <i class="fas fa-boxes-stacked ph-icon"></i>
+              <div class="new-sticker">NEW</div>
+              <div class="project-overlay">
+                <a href="https://github.com/Danishur/arumi_purchasing" target="_blank" class="proj-link-btn"><i class="fas fa-external-link-alt"></i></a>
+              </div>
+              <div class="proj-badge"><i class="fab fa-flutter"></i>Flutter</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title" data-i18n="proj5.title">Arumi Purchasing App</h3>
+              <p class="project-desc" data-i18n="proj5.desc">An internal purchasing app for PT Arumi covering Customer, Vendor, Material, RFQ and Export flows — built module by module with Flutter and a centralized MySQL database.</p>
+              <div class="tech-tags"><span class="tech-tag">Flutter</span><span class="tech-tag">Dart</span><span class="tech-tag">MySQL</span><span class="tech-tag">Provider</span></div>
+              <div class="project-footer">
+                <a href="https://github.com/Danishur/arumi_purchasing" class="github-btn" target="_blank"><i class="fab fa-github"></i><span data-i18n="proj.source">Source Code</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="project-card reveal reveal-delay-1" data-category="web">
+            <div class="project-img ph ph-berkah">
+              <!-- Mau pakai screenshot? ganti isi div ini dengan: <img src="assets/images/NAMA.png" alt="..." /> -->
+              <i class="fas fa-shop ph-icon"></i>
+              <div class="new-sticker">NEW</div>
+              <div class="project-overlay">
+                <a href="https://berkahsamuderafarm.com" target="_blank" rel="noopener" class="proj-link-btn" aria-label="Visit website"><i class="fas fa-external-link-alt"></i></a>
+              </div>
+              <div class="proj-badge"><i class="fab fa-laravel"></i>Laravel</div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title" data-i18n="proj6.title">Berkah Samudera Farm — Boer Goat E-Commerce</h3>
+              <p class="project-desc" data-i18n="proj6.desc">A freelance e-commerce website for selling Boer goats, built with Laravel and Vite.</p>
+              <div class="tech-tags"><span class="tech-tag">Laravel</span><span class="tech-tag">PHP</span><span class="tech-tag">Vite</span><span class="tech-tag">E-Commerce</span></div>
+              <div class="project-footer" style="display:flex;gap:10px;flex-wrap:wrap">
+                <a href="https://berkahsamuderafarm.com" class="github-btn" target="_blank" rel="noopener"><i class="fas fa-globe"></i><span data-i18n="proj.visit">Visit Website</span></a>
+                <a href="https://github.com/Danishur/berkah_samudera_farm" class="github-btn" target="_blank"><i class="fab fa-github"></i><span data-i18n="proj.source">Source Code</span></a>
+              </div>
+            </div>
+          </div>
+
           <!-- Project 1 -->
           <div class="project-card reveal" data-category="flutter">
             <div class="project-img">
@@ -3676,6 +4020,64 @@
                   ></span
                 >
               </div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal ">
+            <div class="timeline-dot"></div>
+            <div class="exp-card">
+              <div class="exp-header exp-header-left">
+                <div>
+                  <div class="exp-title" data-i18n="exp6.title">IT Support Intern</div>
+                  <div class="exp-company exp-company-left"><i class="fas fa-headset"></i>PT Indowire Surabaya</div>
+                </div>
+                <div class="exp-meta exp-meta-left">
+                  <div class="exp-date-badge"><i class="fas fa-calendar-alt"></i>27 Jul – 15 Aug 2026</div>
+                  <div class="exp-type" data-i18n="exp.type.internship">Internship</div>
+                </div>
+              </div>
+              <p class="exp-desc exp-desc-left" data-i18n="exp6.desc">Interned as IT Support at PT Indowire Surabaya — helping handle hardware, network and software issues to keep day-to-day operations running.</p>
+              <div class="exp-tags"><span class="exp-tag">IT Support</span><span class="exp-tag">Troubleshooting</span><span class="exp-tag">Hardware</span><span class="exp-tag">Network</span></div>
+              <div class="exp-stats"><span class="exp-stat"><i class="fas fa-clock exp-icon"></i><strong data-i18n="exp.stat.3weeks">3 Weeks</strong></span></div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal reveal-delay-1">
+            <div class="timeline-dot"></div>
+            <div class="exp-card">
+              <div class="exp-header exp-header-left">
+                <div>
+                  <div class="exp-title" data-i18n="exp7.title">App Developer Intern</div>
+                  <div class="exp-company exp-company-left"><i class="fas fa-building"></i>PT Arumi Solusi Negeri, Gresik</div>
+                </div>
+                <div class="exp-meta exp-meta-left">
+                  <div class="exp-date-badge"><i class="fas fa-calendar-alt"></i>15 Aug – 31 Dec 2026</div>
+                  <div class="exp-type" data-i18n="exp.type.internship">Internship</div>
+                  <div class="live-tag"><span class="dot-green"></span><span data-i18n="exp.stat.ongoing">Ongoing</span></div>
+                </div>
+              </div>
+              <p class="exp-desc exp-desc-left" data-i18n="exp7.desc">Building an internal purchasing application for PT Arumi Solusi Negeri with Flutter and MySQL — customer module with multiple PICs, searchable dropdown forms, relational database design and Provider state management.</p>
+              <div class="exp-tags"><span class="exp-tag">Flutter</span><span class="exp-tag">Dart</span><span class="exp-tag">MySQL</span><span class="exp-tag">Provider</span><span class="exp-tag">Database Design</span></div>
+              <div class="exp-stats"><span class="exp-stat"><i class="fas fa-clock exp-icon"></i><strong data-i18n="exp.stat.4months">4+ Months</strong></span><span class="exp-stat"><a href="https://github.com/Danishur/arumi_purchasing" target="_blank" class="exp-link"><i class="fab fa-github exp-icon"></i><span data-i18n="exp.stat.repo">Repository</span></a></span></div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal reveal-delay-2">
+            <div class="timeline-dot"></div>
+            <div class="exp-card">
+              <div class="exp-header exp-header-left">
+                <div>
+                  <div class="exp-title" data-i18n="exp8.title">Web Developer — Berkah Samudera Farm</div>
+                  <div class="exp-company exp-company-left"><i class="fas fa-laptop-code"></i>Freelance</div>
+                </div>
+                <div class="exp-meta exp-meta-left">
+                  <div class="exp-date-badge"><i class="fas fa-calendar-alt"></i>2026</div>
+                  <div class="exp-type" data-i18n="exp.type.freelance">Freelance</div>
+                </div>
+              </div>
+              <p class="exp-desc exp-desc-left" data-i18n="exp8.desc">Designed and built an e-commerce website for selling Boer goats as a freelance client project, using Laravel and Vite.</p>
+              <div class="exp-tags"><span class="exp-tag">Laravel</span><span class="exp-tag">PHP</span><span class="exp-tag">Vite</span><span class="exp-tag">E-Commerce</span></div>
+              <div class="exp-stats"><span class="exp-stat"><i class="fas fa-handshake exp-icon"></i><strong data-i18n="exp.stat.client">Client Project</strong></span><span class="exp-stat"><a href="https://berkahsamuderafarm.com" target="_blank" rel="noopener" class="exp-link"><i class="fas fa-globe exp-icon"></i><span data-i18n="proj.visit">Visit Website</span></a></span><span class="exp-stat"><a href="https://github.com/Danishur/berkah_samudera_farm" target="_blank" class="exp-link"><i class="fab fa-github exp-icon"></i><span data-i18n="exp.stat.repo">Repository</span></a></span></div>
             </div>
           </div>
         </div>
@@ -4710,13 +5112,14 @@
           "proj4.desc":
             "Platform e-commerce full-stack modern dengan storefront responsif, keranjang belanja, alur pembayaran aman, autentikasi JWT, dan dashboard admin terintegrasi menggunakan React, Node.js, dan Express.js.",
           "proj.source": "Kode Sumber",
+          "proj.visit": "Kunjungi Website",
 
           /* EXPERIENCE */
           "section.exp.kicker": "Perjalanan Saya",
           "section.exp.title": "Pengalaman",
 
           "section.exp.sub":
-            "Penyampaian pelatihan teknis langsung di perusahaan dan institusi pendidikan — membangun generasi talenta digital berikutnya.",
+            "Dari pelatihan teknis, magang industri, sampai proyek freelance — pengalaman nyata membangun produk dan berbagi ilmu.",
           "exp.type.corporate": "Pelatihan Korporat",
           "exp.type.volunteer": "Relawan",
           "exp.type.fullstack": "Pengembangan Full-Stack",
@@ -4745,6 +5148,22 @@
           "exp.stat.team": "Proyek Tim",
           "exp.stat.fullstack": "Sistem Full-Stack",
           "exp.stat.repo": "Repositori",
+          "proj5.title": "Aplikasi Purchasing Arumi",
+          "proj5.desc": "Aplikasi purchasing internal untuk PT Arumi yang mencakup alur Customer, Vendor, Material, RFQ hingga Export — dibangun bertahap per modul dengan Flutter dan database MySQL terpusat.",
+          "proj6.title": "Berkah Samudera Farm — E-Commerce Kambing Boer",
+          "proj6.desc": "Website e-commerce penjualan kambing Boer yang dikerjakan secara freelance menggunakan Laravel dan Vite.",
+          "exp.type.internship": "Magang",
+          "exp.type.freelance": "Freelance",
+          "exp6.title": "IT Support (Magang)",
+          "exp6.desc": "Magang sebagai IT Support di PT Indowire Surabaya — membantu menangani kendala perangkat keras, jaringan, dan perangkat lunak agar operasional harian berjalan lancar.",
+          "exp7.title": "App Developer (Magang)",
+          "exp7.desc": "Mengembangkan aplikasi purchasing internal untuk PT Arumi Solusi Negeri dengan Flutter dan MySQL — modul Customer dengan multi-PIC, form dropdown dengan pencarian, desain database relasional, dan state management Provider.",
+          "exp8.title": "Web Developer — Berkah Samudera Farm",
+          "exp8.desc": "Merancang dan membangun website e-commerce penjualan kambing Boer untuk klien secara freelance menggunakan Laravel dan Vite.",
+          "exp.stat.3weeks": "3 Minggu",
+          "exp.stat.4months": "4+ Bulan",
+          "exp.stat.ongoing": "Sedang Berjalan",
+          "exp.stat.client": "Proyek Klien",
           /* CONTACT */
           "section.contact.kicker": "Mari Terhubung",
           "section.contact.title": "Hubungi Saya",
@@ -4870,13 +5289,14 @@
             "A modern full-stack e-commerce platform with a responsive storefront, shopping cart, secure checkout workflow, JWT authentication, and an integrated admin dashboard built using React, Node.js, and Express.js.",
 
           "proj.source": "Source Code",
+          "proj.visit": "Visit Website",
 
           /* EXPERIENCE */
           "section.exp.kicker": "My Journey",
           "section.exp.title": "Experience",
 
           "section.exp.sub":
-            "Delivering hands-on technical training across companies and educational institutions — helping build the next generation of digital talent.",
+            "From technical training and industry internships to freelance work — real experience building products and sharing knowledge.",
 
           "exp.type.corporate": "Corporate Training",
           "exp.type.volunteer": "Volunteer",
@@ -4913,6 +5333,22 @@
           "exp.stat.team": "Team Project",
           "exp.stat.fullstack": "Full-Stack System",
           "exp.stat.repo": "Repository",
+          "proj5.title": "Arumi Purchasing App",
+          "proj5.desc": "An internal purchasing app for PT Arumi covering Customer, Vendor, Material, RFQ and Export flows — built module by module with Flutter and a centralized MySQL database.",
+          "proj6.title": "Berkah Samudera Farm — Boer Goat E-Commerce",
+          "proj6.desc": "A freelance e-commerce website for selling Boer goats, built with Laravel and Vite.",
+          "exp.type.internship": "Internship",
+          "exp.type.freelance": "Freelance",
+          "exp6.title": "IT Support Intern",
+          "exp6.desc": "Interned as IT Support at PT Indowire Surabaya — helping handle hardware, network and software issues to keep day-to-day operations running.",
+          "exp7.title": "App Developer Intern",
+          "exp7.desc": "Building an internal purchasing application for PT Arumi Solusi Negeri with Flutter and MySQL — customer module with multiple PICs, searchable dropdown forms, relational database design and Provider state management.",
+          "exp8.title": "Web Developer — Berkah Samudera Farm",
+          "exp8.desc": "Designed and built an e-commerce website for selling Boer goats as a freelance client project, using Laravel and Vite.",
+          "exp.stat.3weeks": "3 Weeks",
+          "exp.stat.4months": "4+ Months",
+          "exp.stat.ongoing": "Ongoing",
+          "exp.stat.client": "Client Project",
 
           /* CONTACT */
           "section.contact.kicker": "Let's Connect",
@@ -5039,13 +5475,14 @@
             "React、Node.js、Express.jsを使用したレスポンシブストア、ショッピングカート、安全な決済、JWT認証、管理ダッシュボード付きのモダンなフルスタックECプラットフォームです。",
 
           "proj.source": "ソースコード",
+          "proj.visit": "サイトを見る",
 
           /* EXPERIENCE */
           "section.exp.kicker": "私の歩み",
           "section.exp.title": "経験",
 
           "section.exp.sub":
-            "企業や教育機関で実践的な技術トレーニングを提供し、次世代デジタル人材の育成に貢献しています。",
+            "技術研修、インターンシップ、フリーランス案件まで — プロダクト開発と知識共有の実践経験です。",
 
           "exp.type.corporate": "企業研修",
           "exp.type.volunteer": "ボランティア",
@@ -5082,6 +5519,22 @@
           "exp.stat.team": "チームプロジェクト",
           "exp.stat.fullstack": "フルスタックシステム",
           "exp.stat.repo": "リポジトリ",
+          "proj5.title": "Arumi 購買アプリ",
+          "proj5.desc": "PT Arumi向けの社内購買アプリ。Customer、Vendor、Material、RFQ、Exportの流れを、Flutterと集中型MySQLでモジュールごとに構築しています。",
+          "proj6.title": "Berkah Samudera Farm — ボーア種ヤギECサイト",
+          "proj6.desc": "LaravelとViteで制作した、ボーア種ヤギ販売のフリーランスECサイトです。",
+          "exp.type.internship": "インターン",
+          "exp.type.freelance": "フリーランス",
+          "exp6.title": "ITサポート（インターン）",
+          "exp6.desc": "PT Indowire SurabayaでITサポートとしてインターン。ハードウェア、ネットワーク、ソフトウェアのトラブル対応を支援しました。",
+          "exp7.title": "アプリ開発者（インターン）",
+          "exp7.desc": "PT Arumi Solusi Negeri向けの社内購買アプリをFlutterとMySQLで開発 — 複数担当者対応のCustomerモジュール、検索付きドロップダウン、リレーショナルDB設計、Providerによる状態管理。",
+          "exp8.title": "Webデベロッパー — Berkah Samudera Farm",
+          "exp8.desc": "ボーア種ヤギ販売のECサイトを、LaravelとViteを使ってフリーランスでクライアント向けに設計・開発しました。",
+          "exp.stat.3weeks": "3週間",
+          "exp.stat.4months": "4か月以上",
+          "exp.stat.ongoing": "進行中",
+          "exp.stat.client": "クライアント案件",
 
           /* CONTACT */
           "section.contact.kicker": "つながりましょう",
@@ -5209,13 +5662,14 @@
             "منصة تجارة إلكترونية Full-Stack حديثة تضم واجهة متجر متجاوبة، وسلة تسوق، ودفع آمن، ومصادقة JWT، ولوحة تحكم إدارية باستخدام React وNode.js وExpress.js.",
 
           "proj.source": "الكود المصدري",
+          "proj.visit": "زيارة الموقع",
 
           /* EXPERIENCE */
           "section.exp.kicker": "رحلتي",
           "section.exp.title": "الخبرات",
 
           "section.exp.sub":
-            "تقديم تدريبات تقنية عملية في الشركات والمؤسسات التعليمية — للمساهمة في بناء الجيل القادم من المواهب الرقمية.",
+            "من التدريب التقني والتدريب الميداني إلى العمل الحر — خبرة حقيقية في بناء المنتجات ومشاركة المعرفة.",
 
           "exp.type.corporate": "تدريب شركات",
           "exp.type.volunteer": "متطوع",
@@ -5252,6 +5706,22 @@
           "exp.stat.team": "مشروع جماعي",
           "exp.stat.fullstack": "نظام Full-Stack",
           "exp.stat.repo": "مستودع",
+          "proj5.title": "تطبيق Arumi للمشتريات",
+          "proj5.desc": "تطبيق مشتريات داخلي لشركة PT Arumi يشمل مسارات Customer وVendor وMaterial وRFQ وExport — يُبنى وحدة بعد وحدة باستخدام Flutter وقاعدة بيانات MySQL مركزية.",
+          "proj6.title": "Berkah Samudera Farm — متجر ماعز بوير",
+          "proj6.desc": "موقع تجارة إلكترونية لبيع ماعز بوير، تم تنفيذه كمشروع حر باستخدام Laravel وVite.",
+          "exp.type.internship": "تدريب ميداني",
+          "exp.type.freelance": "عمل حر",
+          "exp6.title": "دعم تقني (متدرب)",
+          "exp6.desc": "تدريب كأخصائي دعم تقني في PT Indowire Surabaya — للمساعدة في معالجة مشكلات الأجهزة والشبكات والبرمجيات لضمان سير العمل اليومي.",
+          "exp7.title": "مطور تطبيقات (متدرب)",
+          "exp7.desc": "تطوير تطبيق مشتريات داخلي لشركة PT Arumi Solusi Negeri باستخدام Flutter وMySQL — وحدة العملاء متعددة المسؤولين، ونماذج بقوائم قابلة للبحث، وتصميم قاعدة بيانات علائقية، وإدارة الحالة بـ Provider.",
+          "exp8.title": "مطور ويب — Berkah Samudera Farm",
+          "exp8.desc": "تصميم وبناء موقع تجارة إلكترونية لبيع ماعز بوير كمشروع حر لعميل باستخدام Laravel وVite.",
+          "exp.stat.3weeks": "3 أسابيع",
+          "exp.stat.4months": "+4 أشهر",
+          "exp.stat.ongoing": "جارٍ",
+          "exp.stat.client": "مشروع عميل",
 
           /* CONTACT */
           "section.contact.kicker": "لنتواصل",
@@ -5367,6 +5837,222 @@
 
       (function () {
         setLanguage(localStorage.getItem("lang") || "id");
+      })();
+    </script>
+    <script>
+      /* ═══════════════════════════════════════
+         GEN-Z MOTION LAYER
+      ═══════════════════════════════════════ */
+      (function () {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+        /* 1. Scroll progress bar + timeline line */
+        const bar = document.getElementById("scrollProgress");
+        const timeline = document.querySelector(".timeline");
+        function onScroll() {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          if (bar) bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
+          if (timeline && !reduce) {
+            const r = timeline.getBoundingClientRect();
+            const p = clamp((innerHeight * 0.65 - r.top) / r.height, 0, 1);
+            timeline.style.setProperty("--tl", p);
+          }
+        }
+        addEventListener("scroll", onScroll, { passive: true });
+        addEventListener("resize", onScroll, { passive: true });
+        onScroll();
+
+        /* 2. Hero title: split into letters */
+        const h = document.querySelector(".hero-title");
+        if (h && !reduce) {
+          h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
+          let idx = 0;
+          const walk = (node) => {
+            [...node.childNodes].forEach((n) => {
+              if (n.nodeType === 3) {
+                const frag = document.createDocumentFragment();
+                n.textContent.split(/(\s+)/).forEach((tok) => {
+                  if (!tok) return;
+                  if (/^\s+$/.test(tok)) {
+                    frag.appendChild(document.createTextNode(" "));
+                    return;
+                  }
+                  const word = document.createElement("span");
+                  word.className = "word";
+                  word.setAttribute("aria-hidden", "true");
+                  [...tok].forEach((ch) => {
+                    const s = document.createElement("span");
+                    s.className = "char";
+                    s.textContent = ch;
+                    s.style.setProperty("--i", idx++);
+                    word.appendChild(s);
+                  });
+                  frag.appendChild(word);
+                });
+                n.replaceWith(frag);
+              } else if (n.nodeType === 1 && n.tagName !== "BR") {
+                walk(n);
+              }
+            });
+          };
+          walk(h);
+          const l2 = h.querySelector(".line2");
+          if (l2) {
+            l2.classList.add("split");
+            const cs = l2.querySelectorAll(".char");
+            cs.forEach((c, k) => c.style.setProperty("--t", cs.length > 1 ? k / (cs.length - 1) : 0));
+          }
+          const all = h.querySelectorAll(".char");
+          const last = all[all.length - 1];
+          if (last) last.addEventListener("animationend", () => h.classList.add("done"), { once: true });
+          setTimeout(() => h.classList.add("done"), 2500);
+        }
+
+        /* 3. Count-up numbers */
+        const countIO = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const el = en.target;
+              countIO.unobserve(el);
+              const target = parseInt(el.dataset.count, 10);
+              const suffix = el.dataset.suffix || "";
+              if (reduce) { el.textContent = target + suffix; return; }
+              const t0 = performance.now();
+              const dur = 1400;
+              (function tick(now) {
+                const t = clamp((now - t0) / dur, 0, 1);
+                const e = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+                el.textContent = Math.round(target * e) + suffix;
+                if (t < 1) requestAnimationFrame(tick);
+              })(t0);
+            });
+          },
+          { threshold: 0.4 },
+        );
+        document.querySelectorAll("[data-count]").forEach((el) => {
+          el.textContent = "0" + (el.dataset.suffix || "");
+          countIO.observe(el);
+        });
+
+        /* 4. Scroll-reactive marquee */
+        const rows = [...document.querySelectorAll(".marquee-row")].map((row, i) => {
+          const words = row.dataset.words.split("|");
+          const set = document.createElement("div");
+          set.className = "marquee-set";
+          words.forEach((w, k) => {
+            const it = document.createElement("span");
+            it.className = "marquee-item" + ((k + i) % 2 ? " fill" : "");
+            it.innerHTML = w + ' <span class="star">✦</span>';
+            set.appendChild(it);
+          });
+          for (let c = 0; c < 4; c++) row.appendChild(set.cloneNode(true));
+          return { el: row, x: 0, dir: i % 2 ? -1 : 1, w: 0 };
+        });
+        function measure() { rows.forEach((r) => (r.w = r.el.firstElementChild.offsetWidth)); }
+        addEventListener("load", measure);
+        addEventListener("resize", measure);
+        measure();
+        let lastY = scrollY, vel = 0;
+        function marqueeLoop() {
+          requestAnimationFrame(marqueeLoop);
+          const dy = scrollY - lastY;
+          lastY = scrollY;
+          vel += (dy - vel) * 0.12;
+          const boost = Math.min(Math.abs(vel), 45) * 0.35;
+          const skew = clamp(vel * -0.25, -8, 8);
+          rows.forEach((r) => {
+            if (!r.w) return;
+            r.x -= r.dir * (0.9 + boost);
+            if (r.x <= -r.w) r.x += r.w;
+            if (r.x > 0) r.x -= r.w;
+            r.el.style.transform = "translate3d(" + r.x + "px,0,0) skewX(" + skew + "deg)";
+          });
+        }
+        if (!reduce) marqueeLoop();
+        else rows.forEach((r) => r.el.style.transform = "translate3d(0,0,0)");
+
+        /* 5. Text scramble (nav hover + kicker reveal) */
+        const glyphs = "!<>-_\\/[]{}=+*^?#01";
+        function scramble(el) {
+          if (el._s || document.documentElement.dir === "rtl") return;
+          const final = el.textContent;
+          el._s = true;
+          let f = 0;
+          const total = 14;
+          const iv = setInterval(() => {
+            el.textContent = [...final]
+              .map((c, i) => (c === " " || i < (f / total) * final.length ? c : glyphs[(Math.random() * glyphs.length) | 0]))
+              .join("");
+            if (++f > total) { clearInterval(iv); el.textContent = final; el._s = false; }
+          }, 30);
+        }
+        if (!reduce) {
+          document.querySelectorAll(".nav-link").forEach((a) => a.addEventListener("mouseenter", () => scramble(a)));
+          const kickIO = new IntersectionObserver((es) => {
+            es.forEach((e) => { if (e.isIntersecting) { scramble(e.target); kickIO.unobserve(e.target); } });
+          }, { threshold: 0.8 });
+          document.querySelectorAll(".section-kicker").forEach((k) => kickIO.observe(k));
+        }
+
+        if (!finePointer || reduce) return;
+
+        /* 6. 3D tilt + spotlight */
+        document.querySelectorAll(".project-card, .exp-card, .hl-item").forEach((card) => {
+          card.classList.add("glow-card");
+          const isProj = card.classList.contains("project-card");
+          const isExp = card.classList.contains("exp-card");
+          card.addEventListener("mousemove", (e) => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            card.style.setProperty("--mx", px * 100 + "%");
+            card.style.setProperty("--my", py * 100 + "%");
+            const rx = (0.5 - py) * 9;
+            const ry = (px - 0.5) * 11;
+            const lift = isProj ? -8 : isExp ? 0 : -3;
+            const sx = isExp ? 6 : 0;
+            card.style.transition = "transform .12s ease-out, opacity .6s, box-shadow .3s, border-color .3s";
+            card.style.transitionDelay = "0s";
+            card.style.transform =
+              "perspective(900px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translate(" + sx + "px," + lift + "px)";
+          });
+          card.addEventListener("mouseleave", () => {
+            card.style.transition = "transform .55s cubic-bezier(.2,.9,.2,1), opacity .6s, box-shadow .3s, border-color .3s";
+            card.style.transform = "";
+            setTimeout(() => { card.style.transition = ""; card.style.transitionDelay = ""; }, 600);
+          });
+        });
+
+        /* 7. Magnetic buttons (uses the `translate` property so it never fights transform) */
+        document.querySelectorAll(".btn, .soc-btn, .footer-soc, .filter-btn, .theme-btn, .drawer-soc").forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const r = el.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) * 0.28;
+            const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
+            el.style.translate = dx + "px " + dy + "px";
+          });
+          el.addEventListener("mouseleave", () => (el.style.translate = ""));
+        });
+
+        /* 8. Hero depth parallax */
+        const hero = document.getElementById("home");
+        const layers = [
+          [".hero-photo-wrap", 8],
+          [".orb-flutter", 22],
+          [".orb-react", -18],
+          [".orb-code", 28],
+          [".spin-badge", -12],
+        ].map(([s, d]) => ({ el: hero.querySelector(s), d })).filter((l) => l.el);
+        hero.addEventListener("mousemove", (e) => {
+          const r = hero.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          layers.forEach((l) => (l.el.style.translate = nx * l.d + "px " + ny * l.d + "px"));
+        });
+        hero.addEventListener("mouseleave", () => layers.forEach((l) => (l.el.style.translate = "")));
       })();
     </script>
   </body>
