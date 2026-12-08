@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Danish Ubaidillah Ramadhan — Software Developer & Global Explorer"
+    />
+    <title>Semua Project — nishasPortof</title>
+    <meta
+      name="google-site-verification"
+      content="neJRvfMY-T7PPqr4Y_DG5UUywI8avOKQpjWERxi5OZA"
+    />
+    <link rel="icon" href="assets/images/m.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="assets/site.css" />
+    
+    
+  
+    <link rel="stylesheet" href="assets/site.css" />
+    <script src="data.js"></script>
+  </head>
+  <body class="subpage">
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <!-- HEADER -->
+    <header class="header" id="mainHeader">
+      <div class="container">
+        <nav class="navbar">
+          <a href="index.html#home" class="logo">
+            <span class="logo-nz">nishas</span
+            ><span class="logo-portof">Portof</span>
+          </a>
+          <ul class="nav-menu" id="navMenu">
+            <li>
+              <a href="index.html#home" class="nav-link" data-i18n="nav.home"
+                >Home</a
+              >
+            </li>
+            <li>
+              <a href="index.html#about" class="nav-link" data-i18n="nav.about">About</a>
+            </li>
+            <li>
+              <a href="index.html#skills" class="nav-link" data-i18n="nav.skills"
+                >Skills</a
+              >
+            </li>
+            <li>
+              <a href="index.html#projects" class="nav-link active" data-i18n="nav.projects"
+                >Projects</a
+              >
+            </li>
+            <li>
+              <a href="index.html#experience" class="nav-link" data-i18n="nav.experience"
+                >Experience</a
+              >
+            </li>
+            <li>
+              <a href="index.html#contact" class="nav-link" data-i18n="nav.contact"
+                >Contact</a
+              >
+            </li>
+          </ul>
+          <div class="lang-dropdown" id="langDrop">
+            <button
+              class="lang-trigger"
+              id="langTrigger"
+              aria-label="Switch language"
+            >
+              <span id="activeLangFlag">🇮🇩</span>
+              <!-- <span id="activeLangName"></span> -->
+              <span class="arrow">▼</span>
+            </button>
+            <div class="lang-menu" id="langMenu">
+              <div class="lang-option active" data-lang="id">
+                <span>🇮🇩</span><span>Indonesia</span
+                ><span class="lang-check">✓</span>
+              </div>
+              <div class="lang-option" data-lang="en">
+                <span>🇬🇧</span><span>English</span
+                ><span class="lang-check">✓</span>
+              </div>
+              <div class="lang-option" data-lang="ja">
+                <span>🇯🇵</span><span>日本語</span
+                ><span class="lang-check">✓</span>
+              </div>
+              <div class="lang-option" data-lang="ar">
+                <span>🇸🇦</span><span>العربية</span>
+                <span class="lang-check">✓</span>
+              </div>
+            </div>
+          </div>
+          <div class="nav-controls">
+            <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
+              <span class="theme-icon sun"><i class="fas fa-sun"></i></span>
+              <span class="theme-icon moon"><i class="fas fa-moon"></i></span>
+            </button>
+            <button
+              class="hamburger-btn"
+              id="hamburgerBtn"
+              aria-label="Open menu"
+            >
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- MOBILE DRAWER -->
+    <aside class="mobile-drawer" id="mobileDrawer">
+      <div class="drawer-header">
+        <a href="index.html#home" class="drawer-logo" id="drawerLogo">
+          <span class="d-nz">nishas</span><span class="d-portof">Portof</span>
+        </a>
+        <button
+          class="drawer-close-btn"
+          id="drawerClose"
+          aria-label="Close menu"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <ul class="drawer-nav" id="drawerNav">
+        <li>
+          <a href="index.html#home" class="drawer-link" data-section="home"
+            ><span class="dl-num">01</span
+            ><span class="dl-label" data-i18n="nav.home">Home</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+        <li>
+          <a href="index.html#about" class="drawer-link" data-section="about"
+            ><span class="dl-num">02</span
+            ><span class="dl-label" data-i18n="nav.about">About</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+        <li>
+          <a href="index.html#skills" class="drawer-link" data-section="skills"
+            ><span class="dl-num">03</span
+            ><span class="dl-label" data-i18n="nav.skills">Skills</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+        <li>
+          <a href="index.html#projects" class="drawer-link active" data-section="projects"
+            ><span class="dl-num">04</span
+            ><span class="dl-label" data-i18n="nav.projects">Projects</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+        <li>
+          <a href="index.html#experience" class="drawer-link" data-section="experience"
+            ><span class="dl-num">05</span
+            ><span class="dl-label" data-i18n="nav.experience">Experience</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+        <li>
+          <a href="index.html#contact" class="drawer-link" data-section="contact"
+            ><span class="dl-num">06</span
+            ><span class="dl-label" data-i18n="nav.contact">Contact</span
+            ><i class="fas fa-arrow-right dl-arrow"></i
+          ></a>
+        </li>
+      </ul>
+      <div class="drawer-divider"></div>
+      <div class="drawer-footer">
+        <div class="drawer-footer-lbl">Connect with me</div>
+        <div class="drawer-soc-row">
+          <a
+            href="https://github.com/Danishur"
+            target="_blank"
+            class="drawer-soc gh"
+            aria-label="GitHub"
+            ><i class="fab fa-github"></i
+          ></a>
+          <a
+            href="https://www.instagram.com/ur.neizzhe/"
+            target="_blank"
+            class="drawer-soc ig"
+            aria-label="Instagram"
+            ><i class="fab fa-instagram"></i
+          ></a>
+          <a
+            href="mailto:urneizzhe@gmail.com"
+            class="drawer-soc em"
+            aria-label="Email"
+            ><i class="fas fa-envelope"></i
+          ></a>
+          <a
+            href="https://wa.me/6282220833878"
+            target="_blank"
+            class="drawer-soc wa"
+            aria-label="WhatsApp"
+            ><i class="fab fa-whatsapp"></i
+          ></a>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="section " style="padding-top:140px">
+        <div class="container">
+          <a href="index.html#projects" class="back-link"><i class="fas fa-arrow-left"></i><span data-i18n="page.back">Kembali ke Beranda</span></a>
+          <div class="section-header">
+            <span class="section-kicker" data-i18n="section.projects.kicker">Portfolio</span>
+            <h2 class="section-title reveal" data-i18n="section.projects.title">Title</h2>
+            <p class="section-sub reveal reveal-delay-1" data-i18n="section.projects.sub"></p>
+          </div>
+          <div class="project-filter" id="projectFilter"></div>
+        <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="index.html#home" class="logo"
+              ><span class="logo-nz">nishas</span
+              ><span class="logo-portof">Portof</span></a
+            >
+            <p data-i18n="footer.desc">
+              Software Developer & Global Explorer building purposeful digital
+              experiences — one commit at a time.
+            </p>
+            <div class="footer-social-row">
+              <a
+                href="https://github.com/Danishur"
+                target="_blank"
+                class="footer-soc"
+                ><i class="fab fa-github"></i
+              ></a>
+              <a
+                href="https://www.instagram.com/ur.neizzhe/"
+                target="_blank"
+                class="footer-soc"
+                ><i class="fab fa-instagram"></i
+              ></a>
+              <a href="mailto:urneizzhe@gmail.com" class="footer-soc"
+                ><i class="fas fa-envelope"></i
+              ></a>
+              <a
+                href="https://wa.me/6282220833878"
+                target="_blank"
+                class="footer-soc"
+                ><i class="fab fa-whatsapp"></i
+              ></a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h5 data-i18n="footer.nav">Navigation</h5>
+            <ul>
+              <li><a href="index.html#home" data-i18n="nav.home">Home</a></li>
+              <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+              <li><a href="index.html#skills" data-i18n="nav.skills">Skills</a></li>
+              <li><a href="index.html#projects" data-i18n="nav.projects">Projects</a></li>
+              <li>
+                <a href="index.html#experience" data-i18n="nav.experience">Experience</a>
+              </li>
+              <li><a href="index.html#contact" data-i18n="nav.contact">Contact</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h5 data-i18n="footer.stack">Tech Stack</h5>
+            <ul>
+              <li><a href="index.html#skills">Flutter &amp; Dart</a></li>
+              <li><a href="index.html#skills">React &amp; Next.js</a></li>
+              <li><a href="index.html#skills">Laravel &amp; PHP</a></li>
+              <li><a href="index.html#skills">Firebase</a></li>
+              <li><a href="index.html#skills">Tailwind CSS</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            &copy; <span id="year"></span> Danish Ubaidillah Ramadhan.
+            <span data-i18n="footer.rights">All rights reserved.</span>
+          </p>
+          <p>
+            <span data-i18n="footer.made">Made with</span> eca<i
+              class="fas fa-heart"
+            ></i>
+            and <i class="fas fa-code"></i>
+            <span data-i18n="footer.in">in Indonesia</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="assets/render.js"></script>
+    <script src="assets/page.js"></script>
+    <script src="assets/i18n.js"></script>
+    <script src="assets/motion.js"></script>
+  </body>
+</html>

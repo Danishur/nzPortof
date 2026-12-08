@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Admin — nishasPortof</title>
+    <link rel="icon" href="assets/images/m.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --primary: #ff6b35; --cyan: #00c9e0; --bg: #f6f7f9; --surface: #fff; --surface2: #eef0f3;
+        --text: #111110; --muted: #5f6368; --border: rgba(0,0,0,.12); --danger: #d62828; --ok: #16a34a;
+        --font: "Space Grotesk", system-ui, sans-serif; --mono: "DM Mono", ui-monospace, monospace;
+      }
+      [data-theme="dark"] {
+        --bg: #0d0f12; --surface: #161a1f; --surface2: #1f242b; --text: #f2f3f5; --muted: #9aa0a8; --border: rgba(255,255,255,.12);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      .top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); }
+      .top-in { max-width: 1000px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .brand { font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+      .brand b { color: var(--primary); }
+      .brand small { font-family: var(--mono); font-weight: 400; color: var(--muted); margin-left: 8px; font-size: .75rem; }
+      .chip { font-family: var(--mono); font-size: .72rem; padding: 4px 10px; border-radius: 99px; background: var(--surface2); color: var(--muted); }
+      .chip.dirty { background: rgba(255,107,53,.15); color: var(--primary); }
+      .chip.ok { background: rgba(22,163,74,.15); color: var(--ok); }
+      .btn { border: 1px solid var(--border); background: var(--surface); padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 500; transition: .2s; }
+      .btn:hover { border-color: var(--primary); color: var(--primary); }
+      .btn.primary { background: linear-gradient(135deg, var(--primary), #d62828); color: #fff; border: 0; }
+      .btn.primary:hover { color: #fff; filter: brightness(1.08); }
+      .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+      .btn.sm { padding: 5px 10px; font-size: .85rem; }
+      .btn:disabled { opacity: .5; cursor: not-allowed; }
+      main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 80px; }
+      .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+      .tab { padding: 9px 18px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+      .tab.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+      .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+      .bar h2 { margin: 0; font-size: 1.3rem; }
+      .hint { color: var(--muted); font-size: .88rem; }
+      .banner { background: rgba(255,107,53,.1); border: 1px solid rgba(255,107,53,.35); padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .banner span { flex: 1; min-width: 200px; }
+      .item { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+      .item .thumb { width: 64px; height: 48px; border-radius: 8px; flex: none; background-size: cover; background-position: center; }
+      .item .meta { flex: 1; min-width: 0; }
+      .item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .item .s { color: var(--muted); font-size: .82rem; font-family: var(--mono); }
+      .item .acts { display: flex; gap: 6px; flex: none; }
+      .home-tag { font-family: var(--mono); font-size: .65rem; background: rgba(0,201,224,.15); color: #0891b2; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
+      .empty { text-align: center; padding: 40px; color: var(--muted); border: 1px dashed var(--border); border-radius: 14px; }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+      .card h3 { margin: 0 0 12px; }
+      label.f { display: block; margin-bottom: 14px; font-size: .88rem; font-weight: 500; }
+      label.f > span { display: block; margin-bottom: 5px; }
+      label.f small { color: var(--muted); font-weight: 400; }
+      input[type=text], input[type=url], input[type=number], input[type=password], select, textarea {
+        width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); outline: none;
+      }
+      input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,.15); }
+      textarea { min-height: 96px; resize: vertical; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } .item .thumb { display: none; } }
+      .check { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: .9rem; }
+      .check input { width: 18px; height: 18px; accent-color: var(--primary); }
+      .ltabs { display: flex; gap: 4px; margin-bottom: 6px; }
+      .lt { border: 1px solid var(--border); background: var(--surface2); border-radius: 8px; padding: 3px 10px; font-family: var(--mono); font-size: .75rem; cursor: pointer; }
+      .lt.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+      .lt.filled::after { content: " •"; }
+      .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 30px 14px; }
+      .modal-bg.open { display: flex; }
+      .modal { background: var(--surface); width: 100%; max-width: 720px; border-radius: 18px; padding: 24px; border: 1px solid var(--border); }
+      .modal h3 { margin: 0 0 18px; font-size: 1.25rem; }
+      .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; position: sticky; bottom: 0; background: var(--surface); padding-top: 12px; }
+      .imgbox { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+      .imgbox img { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); }
+      .statrow { display: grid; grid-template-columns: 150px 1fr 1fr 1.2fr auto; gap: 8px; margin-bottom: 8px; }
+      @media (max-width: 640px) { .statrow { grid-template-columns: 1fr 1fr; } }
+      .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 99; max-width: 92vw; pointer-events: none; }
+      .toast.show { opacity: 1; transform: translateX(-50%); }
+      .toast.err { background: var(--danger); color: #fff; }
+      code { font-family: var(--mono); background: var(--surface2); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
+      ol.steps { padding-left: 20px; margin: 8px 0 0; } ol.steps li { margin-bottom: 6px; }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-in">
+        <div class="brand">nishas<b>Portof</b><small>admin</small></div>
+        <span class="chip" id="status">memuat…</span>
+        <a class="btn" href="index.html" target="_blank">Buka situs ↗</a>
+        <button class="btn" id="btnDownload">Unduh data.js</button>
+        <button class="btn primary" id="btnPublish">Simpan &amp; Publish</button>
+      </div>
+    </header>
+    <main>
+      <div class="tabs" id="tabs"></div>
+      <div id="app"></div>
+    </main>
+    <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+    <div class="toast" id="toast"></div>
+    <input type="file" id="importFile" accept=".js,.json,text/javascript,application/json" hidden />
+    <input type="file" id="imgFile" accept="image/*" hidden />
+
+    <script>
+      (function () {
+        "use strict";
+        /* ───────── config & state ───────── */
+        var LS = { cfg: "admin.cfg", draft: "admin.draft" };
+        var DEF = { owner: "Danishur", repo: "nzPortof", branch: "main", path: "data.js", token: "" };
+        var cfg = Object.assign({}, DEF, safeJSON(localStorage.getItem(LS.cfg)) || {});
+        var data = null, tab = "projects", dirty = false, pending = {}, previews = {}, editing = null, imgTarget = null;
+        var LANGS = [["id", "ID"], ["en", "EN"], ["ja", "日本語"], ["ar", "AR"]];
+        var $ = function (s, r) { return (r || document).querySelector(s); };
+        var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+        function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+        function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+        function flat(v) { return v == null ? "" : typeof v === "string" ? v : v.en || v.id || Object.values(v).find(Boolean) || ""; }
+        var th = localStorage.getItem("theme");
+        document.documentElement.setAttribute("data-theme", th || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+        function toast(msg, err, ms) {
+          var t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+          clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = "toast"; }, ms || 3500);
+        }
+        function setStatus() {
+          var s = $("#status");
+          s.textContent = dirty ? "● perubahan belum dipublish" : "✓ sinkron";
+          s.className = "chip " + (dirty ? "dirty" : "ok");
+        }
+        function touch() {
+          dirty = true; setStatus();
+          try { localStorage.setItem(LS.draft, JSON.stringify({ data: data, pending: pending })); }
+          catch (e) { toast("Draft tidak bisa disimpan lokal (storage penuh).", true); }
+        }
+        function clearDraft() { localStorage.removeItem(LS.draft); }
+
+        /* ───────── data helpers ───────── */
+        function parseDataJs(text) {
+          var i = text.indexOf("{"), j = text.lastIndexOf("}");
+          if (i < 0 || j < i) throw new Error("Format data.js tidak dikenali");
+          var d = JSON.parse(text.slice(i, j + 1));
+          d.projects = d.projects || []; d.experience = d.experience || []; d.settings = Object.assign({ homeProjects: 3, homeExperience: 3 }, d.settings || {});
+          return d;
+        }
+        function serialize() {
+          return "/* Portfolio data. Edit via admin.html (or by hand). */\nwindow.PORTFOLIO_DATA = " + JSON.stringify(data, null, 2) + ";\n";
+        }
+        function b64utf8(str) { return btoa(unescape(encodeURIComponent(str))); }
+        function fromB64utf8(b) { return decodeURIComponent(escape(atob(b.replace(/\n/g, "")))); }
+
+        /* ───────── GitHub API ───────── */
+        function api(path, opt) {
+          opt = opt || {};
+          var url = "https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+          if (!opt.method || opt.method === "GET") url += "?ref=" + encodeURIComponent(cfg.branch);
+          return fetch(url, Object.assign({}, opt, { headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + cfg.token, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" } }));
+        }
+        function needToken() { if (!cfg.token) { toast("Isi GitHub token dulu di tab Pengaturan.", true); tab = "settings"; render(); return true; } return false; }
+        function explain(res) {
+          if (res.status === 401) return "Token ditolak (401). Cek token / masa berlakunya.";
+          if (res.status === 403) return "Akses ditolak (403). Pastikan token punya izin Contents: Read and write untuk repo ini.";
+          if (res.status === 404) return "Repo/file tidak ditemukan (404). Cek owner, repo, branch di Pengaturan.";
+          if (res.status === 409 || res.status === 422) return "Konflik versi file (" + res.status + "). Muat ulang lalu coba lagi.";
+          return "GitHub error " + res.status;
+        }
+        async function getSha(path) {
+          var r = await api(path);
+          if (r.status === 404) return null;
+          if (!r.ok) throw new Error(explain(r));
+          return (await r.json()).sha;
+        }
+        async function putFile(path, b64, msg) {
+          var sha = await getSha(path);
+          var body = { message: msg, content: b64, branch: cfg.branch }; if (sha) body.sha = sha;
+          var r = await api(path, { method: "PUT", body: JSON.stringify(body) });
+          if (!r.ok) throw new Error(explain(r));
+        }
+        async function publish() {
+          if (!data) return;
+          if (needToken()) return;
+          var btn = $("#btnPublish"); btn.disabled = true; btn.textContent = "Menyimpan…";
+          try {
+            var json = JSON.stringify(data), paths = Object.keys(pending).filter(function (p) { return json.indexOf(p) >= 0; });
+            for (var i = 0; i < paths.length; i++) { btn.textContent = "Upload gambar " + (i + 1) + "/" + paths.length + "…"; await putFile(paths[i], pending[paths[i]], "Upload image via admin"); }
+            btn.textContent = "Commit data.js…";
+            await putFile(cfg.path, b64utf8(serialize()), "Update portfolio data via admin");
+            pending = {}; dirty = false; clearDraft(); setStatus();
+            toast("✓ Berhasil di-commit. Situs akan ter-update setelah deploy (±1 menit).", false, 6000);
+          } catch (e) { toast(e.message || String(e), true, 7000); }
+          btn.disabled = false; btn.textContent = "Simpan & Publish";
+        }
+        async function loadRemote() {
+          // 1) same-origin file, 2) GitHub API when token exists
+          try {
+            var r = await fetch(cfg.path + "?t=" + Date.now(), { cache: "no-store" });
+            if (r.ok) return parseDataJs(await r.text());
+          } catch (e) { /* ignore */ }
+          if (cfg.token) {
+            var g = await api(cfg.path);
+            if (g.ok) return parseDataJs(fromB64utf8((await g.json()).content));
+          }
+          return null;
+        }
+
+        /* ───────── boot ───────── */
+        async function boot() {
+          var draft = safeJSON(localStorage.getItem(LS.draft));
+          if (draft && draft.data) {
+            data = draft.data; pending = draft.pending || {};
+            Object.keys(pending).forEach(function (p) { previews[p] = "data:image/jpeg;base64," + pending[p]; });
+            dirty = true;
+          } else {
+            try { data = await loadRemote(); } catch (e) { data = null; }
+            if (!data) { data = { projects: [], experience: [], settings: { homeProjects: 3, homeExperience: 3 } }; toast("data.js tidak bisa dimuat otomatis. Pakai tombol Import atau isi token.", true, 6000); }
+          }
+          setStatus(); render();
+        }
+
+        /* ───────── rendering: tabs & lists ───────── */
+        function render() {
+          var tabs = [["projects", "Projects (" + data.projects.length + ")"], ["experience", "Experience (" + data.experience.length + ")"], ["settings", "Pengaturan"]];
+          $("#tabs").innerHTML = tabs.map(function (t) { return '<button class="tab' + (tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + t[1] + "</button>"; }).join("");
+          var app = $("#app");
+          var banner = dirty ? '<div class="banner"><span>Ada draft yang belum dipublish. Draft tersimpan otomatis di browser ini.</span><button class="btn sm danger" id="discard">Buang draft &amp; muat ulang dari situs</button></div>' : "";
+          if (tab === "settings") { app.innerHTML = banner + settingsHtml(); bindSettings(); }
+          else app.innerHTML = banner + listHtml(tab);
+          var d = $("#discard"); if (d) d.onclick = discard;
+        }
+        function listHtml(kind) {
+          var arr = data[kind], isP = kind === "projects", lim = isP ? data.settings.homeProjects : data.settings.homeExperience;
+          var h = '<div class="bar"><div><h2>' + (isP ? "Projects" : "Experience") + '</h2><div class="hint">Urutan di sini = urutan di situs. ' + lim + " teratas tampil di beranda, sisanya di halaman “Lihat Semua”.</div></div>" +
+            '<button class="btn primary" data-act="add">+ Tambah ' + (isP ? "project" : "experience") + "</button></div>";
+          if (!arr.length) return h + '<div class="empty">Belum ada data. Klik “Tambah”.</div>';
+          h += arr.map(function (it, i) {
+            var thumb = isP ? (it.image ? "background-image:url(" + esc(previews[it.image] || it.image) + ")" : "background:linear-gradient(135deg," + esc(it.color1 || "#0a2540") + "," + esc(it.color2 || "#0891b2") + ")") : "";
+            return '<div class="item" data-i="' + i + '">' + (isP ? '<div class="thumb" style="' + thumb + '"></div>' : "") +
+              '<div class="meta"><div class="t">' + esc(flat(it.title)) + (i < lim ? '<span class="home-tag">beranda</span>' : "") + "</div>" +
+              '<div class="s">' + esc(isP ? (it.category || "") + (it.tags && it.tags.length ? " · " + it.tags.slice(0, 3).join(", ") : "") : (it.company || "") + " · " + (it.date || "")) + "</div></div>" +
+              '<div class="acts"><button class="btn sm" data-act="up" title="Naik">↑</button><button class="btn sm" data-act="down" title="Turun">↓</button>' +
+              '<button class="btn sm" data-act="edit">Edit</button><button class="btn sm danger" data-act="del">Hapus</button></div></div>';
+          }).join("");
+          return h;
+        }
+        function discard() {
+          if (!confirm("Buang semua perubahan yang belum dipublish?")) return;
+          clearDraft(); pending = {}; previews = {}; dirty = false; boot();
+        }
+
+        /* ───────── settings tab ───────── */
+        function settingsHtml() {
+          var s = data.settings;
+          return '<div class="card"><h3>Tampilan beranda</h3><div class="row">' +
+            '<label class="f"><span>Jumlah project di beranda</span><input type="number" min="1" max="12" id="sHP" value="' + s.homeProjects + '"></label>' +
+            '<label class="f"><span>Jumlah experience di beranda</span><input type="number" min="1" max="12" id="sHE" value="' + s.homeExperience + '"></label></div></div>' +
+            '<div class="card"><h3>Koneksi GitHub</h3><div class="hint">Dipakai untuk commit <code>data.js</code> &amp; gambar langsung dari dashboard ini. Tanpa token kamu tetap bisa mengedit lalu <b>Unduh data.js</b> dan menimpanya manual di repo.</div>' +
+            '<div class="row3" style="margin-top:14px"><label class="f"><span>Owner</span><input type="text" id="cOwner" value="' + esc(cfg.owner) + '"></label>' +
+            '<label class="f"><span>Repo</span><input type="text" id="cRepo" value="' + esc(cfg.repo) + '"></label>' +
+            '<label class="f"><span>Branch</span><input type="text" id="cBranch" value="' + esc(cfg.branch) + '"></label></div>' +
+            '<label class="f"><span>Path file data</span><input type="text" id="cPath" value="' + esc(cfg.path) + '"></label>' +
+            '<label class="f"><span>GitHub token <small>(fine-grained, hanya disimpan di browser ini)</small></span><input type="password" id="cToken" value="' + esc(cfg.token) + '" autocomplete="off" placeholder="github_pat_…"></label>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="saveCfg">Simpan pengaturan</button><button class="btn" id="testCfg">Tes koneksi</button><button class="btn" id="importBtn">Import data.js…</button><button class="btn danger" id="forgetTok">Hapus token dari browser</button></div></div>' +
+            '<div class="card"><h3>Cara bikin token (sekali saja)</h3><ol class="steps"><li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>' +
+            '<li>Repository access → <b>Only select repositories</b> → pilih <code>' + esc(cfg.repo) + '</code></li>' +
+            '<li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>' +
+            '<li>Generate, salin, tempel di kolom token di atas.</li></ol>' +
+            '<p class="hint" style="margin-bottom:0">Halaman admin ini publik, tapi tanpa token orang lain tidak bisa mengubah apa pun: keamanannya ada di token GitHub-mu. Jangan bagikan token, dan jangan pakai browser umum.</p></div>';
+        }
+        function bindSettings() {
+          $("#sHP").onchange = function () { data.settings.homeProjects = Math.max(1, +this.value || 3); touch(); };
+          $("#sHE").onchange = function () { data.settings.homeExperience = Math.max(1, +this.value || 3); touch(); };
+          function readCfg() { cfg.owner = $("#cOwner").value.trim(); cfg.repo = $("#cRepo").value.trim(); cfg.branch = $("#cBranch").value.trim() || "main"; cfg.path = $("#cPath").value.trim() || "data.js"; cfg.token = $("#cToken").value.trim(); }
+          $("#saveCfg").onclick = function () { readCfg(); localStorage.setItem(LS.cfg, JSON.stringify(cfg)); toast("Pengaturan tersimpan."); };
+          $("#testCfg").onclick = async function () {
+            readCfg(); if (!cfg.token) return toast("Isi token dulu.", true);
+            try {
+              var r = await fetch("https://api.github.com/repos/" + cfg.owner + "/" + cfg.repo, { headers: { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" } });
+              if (!r.ok) return toast(explain(r), true);
+              var j = await r.json();
+              toast(j.permissions && j.permissions.push ? "✓ Terhubung ke " + j.full_name + " (bisa menulis)" : "Terhubung, tapi token tidak punya izin menulis.", !(j.permissions && j.permissions.push), 5000);
+            } catch (e) { toast("Gagal menghubungi GitHub.", true); }
+          };
+          $("#forgetTok").onclick = function () { cfg.token = ""; localStorage.setItem(LS.cfg, JSON.stringify(cfg)); $("#cToken").value = ""; toast("Token dihapus dari browser ini."); };
+          $("#importBtn").onclick = function () { $("#importFile").click(); };
+        }
+        $("#importFile").onchange = function () {
+          var f = this.files[0]; if (!f) return; var rd = new FileReader();
+          rd.onload = function () {
+            try { data = parseDataJs(rd.result); touch(); render(); toast("Data berhasil diimport."); } catch (e) { toast("Gagal import: " + e.message, true); }
+          };
+          rd.readAsText(f); this.value = "";
+        };
+
+        /* ───────── list actions ───────── */
+        document.addEventListener("click", function (e) {
+          var tb = e.target.closest("[data-tab]");
+          if (tb) { tab = tb.dataset.tab; render(); return; }
+          var b = e.target.closest("[data-act]"); if (!b || b.closest("#modal")) return;
+          var act = b.dataset.act, item = b.closest(".item"), i = item ? +item.dataset.i : null, arr = data[tab];
+          if (act === "add") openEditor(tab, null);
+          else if (act === "edit") openEditor(tab, i);
+          else if (act === "del") { if (confirm("Hapus “" + flat(arr[i].title) + "”?")) { arr.splice(i, 1); touch(); render(); } }
+          else if (act === "up" && i > 0) { var t = arr[i]; arr[i] = arr[i - 1]; arr[i - 1] = t; touch(); render(); }
+          else if (act === "down" && i < arr.length - 1) { var t2 = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t2; touch(); render(); }
+        });
+        $("#btnPublish").onclick = publish;
+        $("#btnDownload").onclick = function () {
+          var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([serialize()], { type: "text/javascript" })); a.download = "data.js"; a.click();
+          toast("data.js diunduh. Gambar yang diupload lewat dashboard hanya ikut ter-commit saat Publish.", false, 5000);
+        };
+        window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+        /* ───────── editor ───────── */
+        var ICON_PH = ["fas fa-boxes-stacked", "fas fa-shop", "fas fa-cart-shopping", "fas fa-mobile-screen", "fas fa-globe", "fas fa-code", "fas fa-wallet", "fas fa-newspaper", "fas fa-chart-line", "fas fa-robot", "fas fa-gamepad", "fas fa-folder-open"];
+        var ICON_BADGE = ["", "fab fa-flutter", "fab fa-laravel", "fab fa-react", "fab fa-js", "fab fa-php", "fab fa-python", "fab fa-node-js", "fab fa-android", "fab fa-apple", "fas fa-code"];
+        var ICON_COMP = ["fas fa-building", "fas fa-school", "fas fa-headset", "fas fa-laptop-code", "fas fa-briefcase", "fas fa-users", "fas fa-graduation-cap", "fas fa-store"];
+        var ICON_STAT = ["", "fas fa-clock", "fas fa-users", "fas fa-layer-group", "fab fa-github", "fas fa-globe", "fas fa-handshake", "fas fa-star"];
+        function opts(list, cur) {
+          var l = list.slice(); if (cur != null && l.indexOf(cur) < 0) l.push(cur);
+          return l.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(v ? v.replace(/^f[ab]s? fa-/, "") : "(tanpa ikon)") + "</option>"; }).join("");
+        }
+        function langField(name, label, vals, area) {
+          vals = typeof vals === "string" ? { en: vals } : vals || {};
+          var tabs = LANGS.map(function (l, i) { return '<button type="button" class="lt' + (i === 0 ? " on" : "") + (vals[l[0]] ? " filled" : "") + '" data-lt="' + name + '" data-l="' + l[0] + '">' + l[1] + "</button>"; }).join("");
+          var inputs = LANGS.map(function (l, i) {
+            var v = esc(vals[l[0]] || ""), st = i === 0 ? "" : ' style="display:none"';
+            return area ? '<textarea data-lf="' + name + '" data-lang="' + l[0] + '"' + st + ">" + v + "</textarea>" : '<input type="text" data-lf="' + name + '" data-lang="' + l[0] + '" value="' + v + '"' + st + ">";
+          }).join("");
+          return '<div class="f" style="margin-bottom:14px"><div style="font-size:.88rem;font-weight:500;margin-bottom:5px">' + label + ' <small style="color:var(--muted);font-weight:400">— bahasa kosong memakai English/Indonesia</small></div><div class="ltabs">' + tabs + "</div>" + inputs + "</div>";
+        }
+        function getL(name) {
+          var o = {}; $$('[data-lf="' + name + '"]').forEach(function (e) { var v = e.value.trim(); if (v) o[e.dataset.lang] = v; }); return o;
+        }
+        function tagsOf(id) { return $(id).value.split(",").map(function (x) { return x.trim(); }).filter(Boolean); }
+        function blank(kind) {
+          return kind === "projects"
+            ? { id: "p" + Date.now().toString(36), category: "web", title: {}, desc: {}, tags: [], badge: { icon: "fas fa-code", label: "" }, github: "", demo: "", isNew: true, color1: "#0a2540", color2: "#0891b2", icon: "fas fa-globe" }
+            : { id: "e" + Date.now().toString(36), title: {}, company: "", icon: "fas fa-building", date: "", type: { id: "Magang", en: "Internship", ja: "インターン", ar: "تدريب ميداني" }, desc: {}, tags: [], ongoing: false, stats: [] };
+        }
+        function typePresets() {
+          var seen = {}, out = [];
+          data.experience.forEach(function (e) { if (e.type && typeof e.type === "object") { var k = e.type.en || e.type.id; if (k && !seen[k]) { seen[k] = 1; out.push(e.type); } } });
+          return out;
+        }
+        function openEditor(kind, idx) {
+          var isNew = idx == null, it = isNew ? blank(kind) : JSON.parse(JSON.stringify(data[kind][idx]));
+          editing = { kind: kind, idx: idx, item: it, presets: kind === "experience" ? typePresets() : null };
+          var h = "";
+          if (kind === "projects") {
+            var cats = []; data.projects.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
+            ["flutter", "web"].forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); });
+            var inCats = cats.indexOf(it.category) >= 0;
+            h = '<h3>' + (isNew ? "Tambah project" : "Edit project") + "</h3>" + langField("title", "Judul", it.title) + langField("desc", "Deskripsi", it.desc, true) +
+              '<div class="row"><label class="f"><span>Kategori (untuk filter)</span><select id="fCat">' + cats.map(function (c) { return '<option value="' + esc(c) + '"' + (c === it.category ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + '<option value="__new">+ kategori baru…</option></select>' +
+              '<input type="text" id="fCatNew" placeholder="nama kategori" style="margin-top:6px;display:none"></label>' +
+              '<label class="f"><span>Tags <small>(pisahkan koma)</small></span><input type="text" id="fTags" value="' + esc((it.tags || []).join(", ")) + '"></label></div>' +
+              '<div class="row"><label class="f"><span>Label badge</span><input type="text" id="fBadge" value="' + esc(it.badge && it.badge.label) + '" placeholder="Flutter"></label>' +
+              '<label class="f"><span>Ikon badge</span><select id="fBadgeIcon">' + opts(ICON_BADGE, it.badge ? it.badge.icon : "") + "</select></label></div>" +
+              '<div class="row"><label class="f"><span>Link GitHub</span><input type="url" id="fGh" value="' + esc(it.github) + '" placeholder="https://github.com/…"></label>' +
+              '<label class="f"><span>Link website / demo</span><input type="url" id="fDemo" value="' + esc(it.demo) + '" placeholder="https://…"></label></div>' +
+              '<label class="f"><span>Gambar <small>(URL, path di repo, atau upload)</small></span><input type="text" id="fImg" value="' + esc(it.image || "") + '" placeholder="kosongkan untuk pakai gradasi + ikon"></label>' +
+              '<div class="imgbox"><img id="imgPrev" alt=""><button type="button" class="btn sm" id="upBtn">Upload gambar…</button><button type="button" class="btn sm" id="clrImg">Hapus gambar</button></div>' +
+              '<div class="row3" style="margin-top:14px"><label class="f"><span>Warna 1 <small>(tanpa gambar)</small></span><input type="text" id="fC1" value="' + esc(it.color1 || "#0a2540") + '"></label>' +
+              '<label class="f"><span>Warna 2</span><input type="text" id="fC2" value="' + esc(it.color2 || "#0891b2") + '"></label>' +
+              '<label class="f"><span>Ikon placeholder</span><select id="fIcon">' + opts(ICON_PH, it.icon || "fas fa-globe") + "</select></label></div>" +
+              '<label class="check"><input type="checkbox" id="fNew"' + (it.isNew ? " checked" : "") + '> Tampilkan sticker “NEW”</label>';
+          } else {
+            var pr = editing.presets, curT = it.type, pIdx = -1;
+            if (curT && typeof curT === "object") pr.forEach(function (p, i) { if ((p.en || p.id) === (curT.en || curT.id)) pIdx = i; });
+            var customVal = pIdx < 0 ? flat(curT) : "";
+            h = '<h3>' + (isNew ? "Tambah experience" : "Edit experience") + "</h3>" + langField("title", "Posisi / judul", it.title) +
+              '<div class="row"><label class="f"><span>Perusahaan / institusi</span><input type="text" id="fComp" value="' + esc(it.company) + '"></label>' +
+              '<label class="f"><span>Ikon</span><select id="fCIcon">' + opts(ICON_COMP, it.icon) + "</select></label></div>" +
+              '<div class="row"><label class="f"><span>Tanggal / periode</span><input type="text" id="fDate" value="' + esc(it.date) + '" placeholder="15 Aug – 31 Dec 2026"></label>' +
+              '<label class="f"><span>Tipe</span><select id="fType">' + pr.map(function (p, i) { return '<option value="' + i + '"' + (i === pIdx ? " selected" : "") + ">" + esc(p.en || p.id) + "</option>"; }).join("") + '<option value="__c"' + (pIdx < 0 ? " selected" : "") + ">Lainnya (ketik sendiri)…</option></select>" +
+              '<input type="text" id="fTypeC" value="' + esc(customVal) + '" placeholder="mis. Part-time" style="margin-top:6px;' + (pIdx < 0 ? "" : "display:none") + '"></label></div>' +
+              '<label class="check"><input type="checkbox" id="fOn"' + (it.ongoing ? " checked" : "") + '> Sedang berjalan (tag hijau “Sedang Berjalan”)</label>' +
+              langField("desc", "Deskripsi", it.desc, true) +
+              '<label class="f"><span>Tags <small>(pisahkan koma)</small></span><input type="text" id="fTags" value="' + esc((it.tags || []).join(", ")) + '"></label>' +
+              '<div class="f"><div style="font-size:.88rem;font-weight:500;margin-bottom:6px">Statistik / link <small style="color:var(--muted);font-weight:400">— isi URL untuk jadi tombol link (pakai teks Label)</small></div><div id="stats"></div><button type="button" class="btn sm" id="addStat">+ Tambah baris</button></div>';
+          }
+          h += '<div class="foot"><button type="button" class="btn" id="mCancel">Batal</button><button type="button" class="btn primary" id="mSave">Simpan</button></div>';
+          $("#modal").innerHTML = h; $("#modalBg").classList.add("open");
+          if (kind === "projects") { updPrev(); } else { editing.stats = (it.stats || []).map(function (s) { return { icon: s.icon || "", value: flat(s.value), label: flat(s.label), url: s.url || "", ov: s.value, ol: s.label }; }); drawStats(); }
+        }
+        function updPrev() { var v = $("#fImg").value.trim(); var im = $("#imgPrev"); im.src = v ? (previews[v] || v) : ""; im.style.visibility = v ? "visible" : "hidden"; }
+        function drawStats() {
+          $("#stats").innerHTML = editing.stats.map(function (s, i) {
+            return '<div class="statrow" data-si="' + i + '"><select data-k="icon">' + opts(ICON_STAT, s.icon) + '</select><input type="text" data-k="value" placeholder="Nilai (mis. 3 Minggu)" value="' + esc(s.value) + '">' +
+              '<input type="text" data-k="label" placeholder="Label" value="' + esc(s.label) + '"><input type="url" data-k="url" placeholder="URL (opsional)" value="' + esc(s.url) + '"><button type="button" class="btn sm danger" data-rm="' + i + '">✕</button></div>';
+          }).join("");
+        }
+        $("#modal").addEventListener("click", function (e) {
+          var lt = e.target.closest("[data-lt]");
+          if (lt) {
+            var n = lt.dataset.lt; $$('[data-lt="' + n + '"]').forEach(function (b) { b.classList.toggle("on", b === lt); });
+            $$('[data-lf="' + n + '"]').forEach(function (x) { x.style.display = x.dataset.lang === lt.dataset.l ? "" : "none"; }); return;
+          }
+          var rm = e.target.closest("[data-rm]"); if (rm) { editing.stats.splice(+rm.dataset.rm, 1); drawStats(); return; }
+          if (e.target.id === "addStat") { editing.stats.push({ icon: "", value: "", label: "", url: "" }); drawStats(); }
+          else if (e.target.id === "mCancel") closeEditor();
+          else if (e.target.id === "mSave") saveEditor();
+          else if (e.target.id === "upBtn") $("#imgFile").click();
+          else if (e.target.id === "clrImg") { $("#fImg").value = ""; updPrev(); }
+        });
+        $("#modal").addEventListener("input", function (e) {
+          if (e.target.dataset && e.target.dataset.lf) { var b = $('[data-lt="' + e.target.dataset.lf + '"][data-l="' + e.target.dataset.lang + '"]'); if (b) b.classList.toggle("filled", !!e.target.value.trim()); }
+          if (e.target.id === "fImg") updPrev();
+          var row = e.target.closest(".statrow"); if (row && e.target.dataset.k) editing.stats[+row.dataset.si][e.target.dataset.k] = e.target.value;
+        });
+        $("#modal").addEventListener("change", function (e) {
+          if (e.target.id === "fCat") $("#fCatNew").style.display = e.target.value === "__new" ? "" : "none";
+          if (e.target.id === "fType") $("#fTypeC").style.display = e.target.value === "__c" ? "" : "none";
+          var row = e.target.closest(".statrow"); if (row && e.target.dataset.k) editing.stats[+row.dataset.si][e.target.dataset.k] = e.target.value;
+        });
+        $("#modalBg").addEventListener("mousedown", function (e) { if (e.target.id === "modalBg") closeEditor(); });
+        function closeEditor() { $("#modalBg").classList.remove("open"); editing = null; }
+
+        $("#imgFile").onchange = async function () {
+          var f = this.files[0]; this.value = ""; if (!f || !editing) return;
+          try {
+            var im = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = URL.createObjectURL(f); });
+            var sc = Math.min(1, 1200 / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+            var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
+            var url = c.toDataURL("image/jpeg", 0.85), name = f.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
+            var path = "assets/images/uploads/" + name + "-" + Date.now().toString(36) + ".jpg";
+            pending[path] = url.split(",")[1]; previews[path] = url; $("#fImg").value = path; updPrev();
+            toast("Gambar siap. Akan di-upload saat Publish.");
+          } catch (err) { toast("Gagal memproses gambar.", true); }
+        };
+
+        function saveEditor() {
+          var ed = editing, it = ed.item, title = getL("title");
+          if (!title.en && !title.id) return toast("Judul wajib diisi (minimal ID atau EN).", true);
+          it.title = title; it.desc = getL("desc"); it.tags = tagsOf("#fTags");
+          if (ed.kind === "projects") {
+            var cat = $("#fCat").value === "__new" ? $("#fCatNew").value.trim().toLowerCase().replace(/\s+/g, "-") : $("#fCat").value;
+            if (!cat) return toast("Isi nama kategori baru.", true);
+            it.category = cat; it.badge = { icon: $("#fBadgeIcon").value, label: $("#fBadge").value.trim() };
+            it.github = $("#fGh").value.trim(); it.demo = $("#fDemo").value.trim();
+            var img = $("#fImg").value.trim(); if (img) it.image = img; else delete it.image;
+            it.color1 = $("#fC1").value.trim(); it.color2 = $("#fC2").value.trim(); it.icon = $("#fIcon").value; it.isNew = $("#fNew").checked;
+            if ((it.github && !/^https?:\/\//i.test(it.github)) || (it.demo && !/^https?:\/\//i.test(it.demo))) return toast("Link harus diawali http:// atau https://", true);
+          } else {
+            it.company = $("#fComp").value.trim(); it.icon = $("#fCIcon").value; it.date = $("#fDate").value.trim(); it.ongoing = $("#fOn").checked;
+            if (!it.company || !it.date) return toast("Perusahaan dan tanggal wajib diisi.", true);
+            var tv = $("#fType").value;
+            if (tv === "__c") { var ct = $("#fTypeC").value.trim(); if (!ct) return toast("Isi tipe experience.", true); it.type = ct; } else it.type = ed.presets[+tv];
+            var bad = false;
+            it.stats = ed.stats.map(function (s) {
+              var o = {}; if (s.icon) o.icon = s.icon;
+              var v = s.value.trim(), l = s.label.trim(), u = s.url.trim();
+              if (u && !/^https?:\/\//i.test(u)) bad = true;
+              var vv = v && s.ov && v === flat(s.ov) ? s.ov : v, ll = l && s.ol && l === flat(s.ol) ? s.ol : l;
+              if (u) { o.url = u; o.label = ll || vv || u; } else { if (vv) o.value = vv; if (ll) o.label = ll; }
+              return o;
+            }).filter(function (o) { return o.value || o.label || o.url; });
+            if (bad) return toast("URL statistik harus diawali http:// atau https://", true);
+          }
+          if (ed.idx == null) data[ed.kind].unshift(it); else data[ed.kind][ed.idx] = it;
+          touch(); closeEditor(); render();
+          toast(ed.idx == null ? "Ditambahkan di urutan teratas. Jangan lupa Publish." : "Perubahan disimpan ke draft. Jangan lupa Publish.");
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>

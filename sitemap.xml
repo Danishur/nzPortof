@@ -4,4 +4,12 @@
     <loc>https://nzportof-nishas.urneizzhe.workers.dev/</loc>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://nzportof-nishas.urneizzhe.workers.dev/projects.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nzportof-nishas.urneizzhe.workers.dev/experience.html</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>
