@@ -671,7 +671,7 @@ window.PORTFOLIO_DATA = {
     "homeProjects": 4,
     "homeExperience": 3,
     "openToWork": {
-      "enabled": true,
+      "enabled": false,
       "tone": "green",
       "until": "",
       "text": {
