@@ -668,7 +668,7 @@ window.PORTFOLIO_DATA = {
     }
   ],
   "settings": {
-    "homeProjects": 4,
+    "homeProjects": 3,
     "homeExperience": 3
   }
 };
