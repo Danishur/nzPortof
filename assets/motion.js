@@ -132,27 +132,73 @@
         if (!reduce) marqueeLoop();
         else rows.forEach((r) => r.el.style.transform = "translate3d(0,0,0)");
 
-        /* 5. Text scramble (nav hover + kicker reveal) */
+        /* 5. Text scramble ("code" glitch) - hover on desktop, tap + scroll-in on touch devices */
         const glyphs = "!<>-_\\/[]{}=+*^?#01";
+        /* Atur kecepatan efek di sini: SCRAMBLE_SPEED 1 = normal, 1.5 = lebih lambat, 0.7 = lebih cepat */
+        const SCRAMBLE_SPEED = 1.4;
+        const SCRAMBLE_BASE = 550; // ms dasar
+        const SCRAMBLE_PER_CHAR = 35; // ms tambahan per huruf
+        const SEL = [
+          ".nav-link", ".drawer-link", ".btn", ".cvx-btn", ".filter-btn", ".github-btn", ".exp-link", ".back-link",
+          ".tech-tag", ".exp-tag", ".proj-badge", ".lang-option", ".drawer-soc-label",
+          "a", "button", "label", "[role=button]", ".hero-badge", ".exp-date-badge", ".exp-type", ".hero-stat-label", ".about-stat-label",
+        ].join(",");
+        const HOSTS = [
+          [".project-card", ".project-title"], [".exp-card", ".exp-title"], [".hl-item", "h4"],
+          [".skill-item", "span:not(.skill-pct)"], [".skill-item2", "span:not(.skill-pct)"],
+        ];
+        function textNodes(el) {
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() ? 1 : 2) });
+          const out = [];
+          while (w.nextNode()) out.push(w.currentNode);
+          return out;
+        }
         function scramble(el) {
-          if (el._s || document.documentElement.dir === "rtl") return;
-          const final = el.textContent;
+          if (!el || reduce || el._s || document.documentElement.dir === "rtl") return;
+          const nodes = textNodes(el);
+          if (!nodes.length) return;
+          const finals = nodes.map((n) => n.nodeValue);
+          if (finals.reduce((a, t) => a + t.trim().length, 0) > 60) return;
           el._s = true;
-          let f = 0;
-          const total = 14;
+          const lock = getComputedStyle(el).display !== "inline";
+          if (lock) el.style.minWidth = el.offsetWidth + "px";
+          const t0 = performance.now();
+          const len = finals.reduce((n, t) => n + t.trim().length, 0);
+          const dur = Math.min(1300, (SCRAMBLE_BASE + len * SCRAMBLE_PER_CHAR) * SCRAMBLE_SPEED);
           const iv = setInterval(() => {
-            el.textContent = [...final]
-              .map((c, i) => (c === " " || i < (f / total) * final.length ? c : glyphs[(Math.random() * glyphs.length) | 0]))
-              .join("");
-            if (++f > total) { clearInterval(iv); el.textContent = final; el._s = false; }
-          }, 30);
+            const p = Math.min(1, (performance.now() - t0) / dur);
+            nodes.forEach((n, k) => {
+              if (!n.isConnected) return;
+              const t = finals[k];
+              n.nodeValue = p >= 1 ? t : [...t].map((c, i) => (/\s/.test(c) || i < p * t.length ? c : glyphs[(Math.random() * glyphs.length) | 0])).join("");
+            });
+            if (p >= 1) {
+              clearInterval(iv);
+              el._s = false;
+              if (lock) el.style.minWidth = "";
+            }
+          }, 45);
+        }
+        window.codeScramble = scramble;
+        function trigger(e) {
+          const rel = e.relatedTarget;
+          const t = e.target.closest ? e.target.closest(SEL) : null;
+          if (t && !(rel && t.contains(rel))) scramble(t);
+          HOSTS.forEach(([host, tgt]) => {
+            const h = e.target.closest ? e.target.closest(host) : null;
+            if (h && !(rel && h.contains(rel))) scramble(h.querySelector(tgt));
+          });
         }
         if (!reduce) {
-          document.querySelectorAll(".nav-link").forEach((a) => a.addEventListener("mouseenter", () => scramble(a)));
-          const kickIO = new IntersectionObserver((es) => {
-            es.forEach((e) => { if (e.isIntersecting) { scramble(e.target); kickIO.unobserve(e.target); } });
-          }, { threshold: 0.8 });
-          document.querySelectorAll(".section-kicker").forEach((k) => kickIO.observe(k));
+          document.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") trigger(e); }, true);
+          document.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") trigger(e); }, true);
+          const viewIO = new IntersectionObserver((es) => {
+            es.forEach((e) => { if (e.isIntersecting) { scramble(e.target); viewIO.unobserve(e.target); } });
+          }, { threshold: 0.6 });
+          const targets = finePointer
+            ? ".section-kicker"
+            : ".section-kicker, .section-title, .project-title, .exp-title, .hl-item h4, .hero-actions .btn";
+          document.querySelectorAll(targets).forEach((k) => viewIO.observe(k));
         }
 
         if (!finePointer || reduce) return;

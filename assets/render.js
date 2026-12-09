@@ -38,6 +38,7 @@
     var el = document.createElement("div");
     el.className = "project-card reveal" + delay(i);
     el.dataset.category = p.category || "other";
+    el.id = "proj-" + p.id;
     var primary = link(p.demo) || link(p.github);
     var hasImg = !!src(p.image);
     var media = hasImg
@@ -85,6 +86,7 @@
   function expItem(e, i) {
     var el = document.createElement("div");
     el.className = "timeline-item reveal" + delay(i);
+    el.id = "exp-" + e.id;
     var tags = (e.tags || []).map(function (x) { return '<span class="exp-tag">' + esc(x) + "</span>"; }).join("");
     el.innerHTML =
       '<div class="timeline-dot"></div><div class="exp-card"><div class="exp-header exp-header-left"><div>' +
@@ -145,6 +147,18 @@
     experience.slice(0, lim2).forEach(function (e, i) { tl.appendChild(expItem(e, i)); });
     var more2 = document.getElementById("expMore");
     if (more2) more2.style.display = experience.length > lim2 ? "" : "none";
+  }
+
+  /* open-to-work badge + hero sticker */
+  var otw = S.openToWork, badge = document.getElementById("openBadge");
+  if (badge) {
+    var until = otw && otw.until ? new Date(otw.until + "T23:59:59") : null;
+    var on = !!(otw && otw.enabled && !(until && until < new Date()));
+    badge.hidden = !on;
+    badge.classList.toggle("amber", on && otw.tone === "amber");
+    if (on) bind(document.getElementById("openBadgeText"), function () { return t(otw.text); });
+    var sticker = document.querySelector(".spin-badge");
+    if (sticker) sticker.style.display = on ? "" : "none";
   }
 
   /* live counters */

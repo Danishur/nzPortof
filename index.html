@@ -231,10 +231,11 @@
       <div class="container">
         <div class="hero-inner">
           <div class="hero-text">
-            <div class="hero-avail-badge">
+            <a href="#contact" class="hero-avail-badge" id="openBadge" hidden>
               <span class="dot-green"></span>
-              <span data-i18n="hero.badge">Available for opportunities</span>
-            </div>
+              <span id="openBadgeText"></span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
             <div class="hero-greeting">
               <span class="greet-text" id="greetText">Hello</span>
               <span class="im">,&nbsp;I'm</span>
@@ -260,20 +261,6 @@
                 <i class="fas fa-file-alt"></i>
                 <span data-i18n="hero.cv">View My CV</span>
               </a>
-              <div id="cvModal" class="cv-modal" onclick="closeCVModal(event)">
-                <div class="cv-content">
-                  <img
-                    src="assets/images/nish.png"
-                    alt="CV Page 1"
-                    class="cv-image"
-                  />
-                  <img
-                    src="assets/images/4.png"
-                    alt="CV Page 2"
-                    class="cv-image"
-                  />
-                </div>
-              </div>
               <a href="#contact" class="btn btn-ghost">
                 <i class="fas fa-paper-plane"></i>
                 <span data-i18n="hero.contact">Get in Touch</span>
@@ -634,6 +621,30 @@
       </div>
     </section>
 
+    <!-- TRAVEL -->
+    <section class="section" id="travel">
+      <canvas id="travelBg" class="space-bg" aria-hidden="true"></canvas>
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="section.travel.kicker">Global Explorer</span>
+          <h2 class="section-title reveal" data-i18n="section.travel.title">Jelajah Dunia</h2>
+          <p class="section-sub reveal reveal-delay-1" data-i18n="section.travel.sub">Negara-negara yang pernah saya kunjungi.</p>
+        </div>
+        <div class="travel-wrap reveal">
+          <div class="globe-box">
+            <canvas id="globeCanvas"></canvas>
+            <div class="globe-hint" data-i18n="travel.hint">Geser untuk memutar</div>
+            <div class="globe-fail" data-i18n="travel.fail">Peta tidak dapat dimuat. Gunakan daftar negara di samping.</div>
+          </div>
+          <div class="travel-side">
+            <div class="travel-count"><span id="travelNum" data-suffix="">0</span> <span data-i18n="travel.countries">negara dikunjungi</span></div>
+            <div class="travel-card" id="travelCard" aria-live="polite"></div>
+            <div class="travel-chips" id="travelChips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section id="contact" class="section contact-section">
       <canvas id="contact-canvas"></canvas>
@@ -668,6 +679,7 @@
                   <div class="ci-label">Email</div>
                   <div class="ci-val">
                     <a href="mailto:urneizzhe@gmail.com">urneizzhe@gmail.com</a>
+                    <button type="button" class="copy-btn" id="copyEmail"><i class="far fa-copy"></i><span data-i18n="form.copy">Salin</span></button>
                   </div>
                 </div>
               </div>
@@ -717,6 +729,7 @@
               id="contactForm"
               action="https://formspree.io/f/manrpwwd"
               method="POST"
+              novalidate
             >
               <div class="form-row">
                 <div class="form-group">
@@ -775,7 +788,12 @@
                 <i class="fas fa-paper-plane"></i>
                 <span data-i18n="form.submit">Send Message</span>
               </button>
-              <div class="form-msg" id="formMsg"></div>
+              <div class="form-msg" id="formMsg" aria-live="polite"></div>
+              <div class="form-fallback" id="formFallback" hidden>
+                <span data-i18n="form.fallback.title">Kirim lewat cara lain:</span>
+                <a data-fb="email" class="btn btn-outline" href="#"><i class="fas fa-envelope"></i><span data-i18n="form.fallback.email">Lewat Email</span></a>
+                <a data-fb="wa" class="btn btn-outline" target="_blank" rel="noopener" href="#"><i class="fab fa-whatsapp"></i><span data-i18n="form.fallback.wa">Lewat WhatsApp</span></a>
+              </div>
             </form>
           </div>
         </div>
@@ -859,6 +877,10 @@
     </footer>
 
     <script src="assets/render.js"></script>
+    <script src="assets/cv.js"></script>
+    <script src="assets/contact.js"></script>
+    <script src="assets/globe.js"></script>
+    <script src="assets/palette.js"></script>
     <script>
       /* ── THEME ── */
       const html = document.documentElement;
@@ -1031,37 +1053,6 @@
         });
       });
 
-      /* ── CONTACT FORM ── */
-      const form = document.getElementById("contactForm");
-      const formMsg = document.getElementById("formMsg");
-      const submitBtn = document.getElementById("formSubmit");
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const orig = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
-        submitBtn.disabled = true;
-        try {
-          const res = await fetch(form.action, {
-            method: "POST",
-            body: new FormData(form),
-            headers: { Accept: "application/json" },
-          });
-          if (res.ok) {
-            formMsg.textContent = "Message sent! I'll get back to you shortly.";
-            formMsg.className = "form-msg success";
-            form.reset();
-          } else throw new Error();
-        } catch {
-          formMsg.textContent =
-            "Something went wrong. Email: urneizzhe@gmail.com";
-          formMsg.className = "form-msg error";
-        } finally {
-          submitBtn.innerHTML = orig;
-          submitBtn.disabled = false;
-          setTimeout(() => (formMsg.className = "form-msg"), 6000);
-        }
-      });
-
       /* ── REVEAL ── */
       const ro = new IntersectionObserver(
         (entries) => {
@@ -1075,15 +1066,6 @@
         { threshold: 0.1, rootMargin: "0px 0px -30px 0px" },
       );
       document.querySelectorAll(".reveal").forEach((r) => ro.observe(r));
-
-      /* ── CV MODAL ── */
-      function openCVModal() {
-        document.getElementById("cvModal").style.display = "flex";
-      }
-      function closeCVModal(event) {
-        if (event.target.id === "cvModal")
-          document.getElementById("cvModal").style.display = "none";
-      }
 
       /* ── PARTICLE NETWORK ── */
       function createParticleNetwork(canvasId, sectionEl) {

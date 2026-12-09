@@ -84,6 +84,10 @@
       .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(30px); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 12px; opacity: 0; transition: .3s; z-index: 99; max-width: 92vw; pointer-events: none; }
       .toast.show { opacity: 1; transform: translateX(-50%); }
       .toast.err { background: var(--danger); color: #fff; }
+      .cvitem { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+      .cvitem .ctl { display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 8px; }
+      .linkrow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }
+      @media (max-width: 640px) { .linkrow { grid-template-columns: 1fr; } }
       code { font-family: var(--mono); background: var(--surface2); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
       ol.steps { padding-left: 20px; margin: 8px 0 0; } ol.steps li { margin-bottom: 6px; }
     </style>
@@ -145,7 +149,7 @@
           var i = text.indexOf("{"), j = text.lastIndexOf("}");
           if (i < 0 || j < i) throw new Error("Format data.js tidak dikenali");
           var d = JSON.parse(text.slice(i, j + 1));
-          d.projects = d.projects || []; d.experience = d.experience || []; d.settings = Object.assign({ homeProjects: 3, homeExperience: 3 }, d.settings || {});
+          d.projects = d.projects || []; d.experience = d.experience || []; d.travel = d.travel || []; d.settings = Object.assign({ homeProjects: 3, homeExperience: 3 }, d.settings || {});
           return d;
         }
         function serialize() {
@@ -217,22 +221,25 @@
             dirty = true;
           } else {
             try { data = await loadRemote(); } catch (e) { data = null; }
-            if (!data) { data = { projects: [], experience: [], settings: { homeProjects: 3, homeExperience: 3 } }; toast("data.js tidak bisa dimuat otomatis. Pakai tombol Import atau isi token.", true, 6000); }
+            if (!data) { data = { projects: [], experience: [], travel: [], settings: { homeProjects: 3, homeExperience: 3 } }; toast("data.js tidak bisa dimuat otomatis. Pakai tombol Import atau isi token.", true, 6000); }
           }
           setStatus(); render();
         }
 
         /* ───────── rendering: tabs & lists ───────── */
         function render() {
-          var tabs = [["projects", "Projects (" + data.projects.length + ")"], ["experience", "Experience (" + data.experience.length + ")"], ["settings", "Pengaturan"]];
+          data.travel = data.travel || [];
+          var tabs = [["projects", "Projects (" + data.projects.length + ")"], ["experience", "Experience (" + data.experience.length + ")"], ["travel", "Peta (" + data.travel.length + ")"], ["cv", "CV"], ["settings", "Pengaturan"]];
           $("#tabs").innerHTML = tabs.map(function (t) { return '<button class="tab' + (tab === t[0] ? " on" : "") + '" data-tab="' + t[0] + '">' + t[1] + "</button>"; }).join("");
           var app = $("#app");
           var banner = dirty ? '<div class="banner"><span>Ada draft yang belum dipublish. Draft tersimpan otomatis di browser ini.</span><button class="btn sm danger" id="discard">Buang draft &amp; muat ulang dari situs</button></div>' : "";
-          if (tab === "settings") { app.innerHTML = banner + settingsHtml(); bindSettings(); }
+          if (tab === "cv") app.innerHTML = banner + cvHtml();
+          else if (tab === "settings") { app.innerHTML = banner + settingsHtml(); bindSettings(); }
           else app.innerHTML = banner + listHtml(tab);
           var d = $("#discard"); if (d) d.onclick = discard;
         }
         function listHtml(kind) {
+          if (kind === "travel") return travelListHtml();
           var arr = data[kind], isP = kind === "projects", lim = isP ? data.settings.homeProjects : data.settings.homeExperience;
           var h = '<div class="bar"><div><h2>' + (isP ? "Projects" : "Experience") + '</h2><div class="hint">Urutan di sini = urutan di situs. ' + lim + " teratas tampil di beranda, sisanya di halaman “Lihat Semua”.</div></div>" +
             '<button class="btn primary" data-act="add">+ Tambah ' + (isP ? "project" : "experience") + "</button></div>";
@@ -252,12 +259,85 @@
           clearDraft(); pending = {}; previews = {}; dirty = false; boot();
         }
 
+        /* ───────── CV tab ───────── */
+        var CVS = {
+          education: { title: "Pendidikan", add: "+ Tambah pendidikan", f: [["title", "Judul / institusi", "t"], ["period", "Periode", "t"], ["bullets", "Poin-poin (satu per baris)", "a"]] },
+          projects: { title: "Projects", add: "+ Tambah project", f: [["title", "Nama project", "t"], ["tech", "Teknologi", "t"], ["period", "Tahun", "t"], ["bullets", "Poin-poin (satu per baris)", "a"], ["link", "Link (opsional)", "t"]] },
+          experience: { title: "Experience", add: "+ Tambah experience", f: [["title", "Posisi", "t"], ["org", "Perusahaan / institusi", "t"], ["period", "Periode", "t"], ["tech", "Teknologi (opsional)", "t"], ["bullets", "Poin-poin (satu per baris)", "a"], ["link", "Link (opsional)", "t"]] },
+          certifications: { title: "Training & Sertifikasi", add: "+ Tambah sertifikat", f: [["issuer", "Penerbit", "t"], ["title", "Judul", "t"], ["date", "Tanggal", "t"], ["detail", "Detail (mis. ID)", "t"], ["link", "Link (opsional)", "t"]] }
+        };
+        var cvTimer;
+        function cvTouch() { clearTimeout(cvTimer); cvTimer = setTimeout(touch, 250); }
+        function cvEnsure() {
+          var c = data.cv = data.cv || {};
+          c.profile = c.profile || { name: "", headline: "", phone: "", email: "", location: "", links: [] };
+          c.profile.links = c.profile.links || [];
+          ["skills", "softSkills", "education", "projects", "experience", "certifications"].forEach(function (k) { c[k] = c[k] || []; });
+          c.summary = c.summary || "";
+          return c;
+        }
+        function cvHtml() {
+          var c = cvEnsure(), p = c.profile;
+          function inp(path, label, val) { return '<label class="f"><span>' + label + '</span><input type="text" data-cv="' + path + '" value="' + esc(val) + '"></label>'; }
+          var h = '<div class="bar"><div><h2>CV</h2><div class="hint">Isi popup “Lihat CV” di beranda (tulis dalam bahasa Inggris). Tampil di situs setelah Publish. Item teratas = paling atas di CV.</div></div></div>';
+          h += '<div class="card"><h3>Profil</h3><div class="row">' + inp("profile.name", "Nama", p.name) + inp("profile.headline", "Headline", p.headline) + "</div>" +
+            '<div class="row">' + inp("profile.phone", "Telepon", p.phone) + inp("profile.email", "Email", p.email) + "</div>" + inp("profile.location", "Lokasi", p.location) +
+            '<div style="font-size:.88rem;font-weight:500;margin-bottom:6px">Link (GitHub, Instagram, Portfolio, …)</div>' +
+            p.links.map(function (l, i) {
+              return '<div class="linkrow"><input type="text" placeholder="Label" data-cvlink="label" data-i="' + i + '" value="' + esc(l.label) + '"><input type="url" placeholder="https://…" data-cvlink="url" data-i="' + i + '" value="' + esc(l.url) + '"><button class="btn sm danger" data-cvact="rmlink" data-i="' + i + '">✕</button></div>';
+            }).join("") + '<button class="btn sm" data-cvact="addlink">+ Tambah link</button></div>';
+          h += '<div class="card"><h3>Ringkasan (Profile)</h3><textarea data-cv="summary" style="min-height:130px">' + esc(c.summary) + "</textarea></div>";
+          h += '<div class="card"><h3>Skills</h3>' + inp("skills", "Technical skills (pisahkan koma)", c.skills.join(", ")) + inp("softSkills", "Soft skills (pisahkan koma)", c.softSkills.join(", ")) + "</div>";
+          Object.keys(CVS).forEach(function (sec) {
+            var S = CVS[sec], arr = c[sec];
+            h += '<div class="card"><div class="bar" style="margin-bottom:10px"><h3 style="margin:0">' + S.title + '</h3><button class="btn sm primary" data-cvact="add" data-sec="' + sec + '">' + S.add + "</button></div>";
+            if (!arr.length) h += '<div class="hint">Belum ada item.</div>';
+            arr.forEach(function (it, i) {
+              h += '<div class="cvitem"><div class="ctl"><button class="btn sm" data-cvact="up" data-sec="' + sec + '" data-i="' + i + '">↑</button><button class="btn sm" data-cvact="down" data-sec="' + sec + '" data-i="' + i + '">↓</button><button class="btn sm danger" data-cvact="del" data-sec="' + sec + '" data-i="' + i + '">Hapus</button></div>';
+              S.f.forEach(function (f) {
+                var v = f[0] === "bullets" ? (it.bullets || []).join("\n") : it[f[0]] || "";
+                h += '<label class="f"><span>' + f[1] + "</span>" + (f[2] === "a" ? '<textarea style="min-height:90px" data-cvl="' + sec + '" data-i="' + i + '" data-f="' + f[0] + '">' + esc(v) + "</textarea>" : '<input type="text" data-cvl="' + sec + '" data-i="' + i + '" data-f="' + f[0] + '" value="' + esc(v) + '">') + "</label>";
+              });
+              h += "</div>";
+            });
+            h += "</div>";
+          });
+          return h;
+        }
+        $("#app").addEventListener("input", function (e) {
+          var t = e.target; if (tab !== "cv") return; var c = data.cv;
+          if (t.dataset.cv) {
+            var k = t.dataset.cv, v = t.value;
+            if (k.indexOf("profile.") === 0) c.profile[k.slice(8)] = v;
+            else if (k === "skills" || k === "softSkills") c[k] = v.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+            else c[k] = v;
+            cvTouch();
+          } else if (t.dataset.cvl) {
+            var it = c[t.dataset.cvl][+t.dataset.i], f = t.dataset.f;
+            it[f] = f === "bullets" ? t.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean) : t.value;
+            cvTouch();
+          } else if (t.dataset.cvlink != null) { c.profile.links[+t.dataset.i][t.dataset.cvlink] = t.value; cvTouch(); }
+        });
+        $("#app").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-cvact]"); if (!b || tab !== "cv") return;
+          var c = data.cv, act = b.dataset.cvact, sec = b.dataset.sec, i = +b.dataset.i, arr = sec ? c[sec] : null;
+          if (act === "addlink") c.profile.links.push({ label: "", url: "" });
+          else if (act === "rmlink") c.profile.links.splice(i, 1);
+          else if (act === "add") { var o = {}; CVS[sec].f.forEach(function (f) { o[f[0]] = f[0] === "bullets" ? [] : ""; }); arr.unshift(o); }
+          else if (act === "del") { if (!confirm("Hapus item ini?")) return; arr.splice(i, 1); }
+          else if (act === "up" && i > 0) { var t = arr[i]; arr[i] = arr[i - 1]; arr[i - 1] = t; }
+          else if (act === "down" && i < arr.length - 1) { var t2 = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t2; }
+          else return;
+          clearTimeout(cvTimer); touch(); render();
+        });
+
         /* ───────── settings tab ───────── */
         function settingsHtml() {
           var s = data.settings;
           return '<div class="card"><h3>Tampilan beranda</h3><div class="row">' +
             '<label class="f"><span>Jumlah project di beranda</span><input type="number" min="1" max="12" id="sHP" value="' + s.homeProjects + '"></label>' +
             '<label class="f"><span>Jumlah experience di beranda</span><input type="number" min="1" max="12" id="sHE" value="' + s.homeExperience + '"></label></div></div>' +
+            otwHtml() + contactHtml() +
             '<div class="card"><h3>Koneksi GitHub</h3><div class="hint">Dipakai untuk commit <code>data.js</code> &amp; gambar langsung dari dashboard ini. Tanpa token kamu tetap bisa mengedit lalu <b>Unduh data.js</b> dan menimpanya manual di repo.</div>' +
             '<div class="row3" style="margin-top:14px"><label class="f"><span>Owner</span><input type="text" id="cOwner" value="' + esc(cfg.owner) + '"></label>' +
             '<label class="f"><span>Repo</span><input type="text" id="cRepo" value="' + esc(cfg.repo) + '"></label>' +
@@ -271,7 +351,46 @@
             '<li>Generate, salin, tempel di kolom token di atas.</li></ol>' +
             '<p class="hint" style="margin-bottom:0">Halaman admin ini publik, tapi tanpa token orang lain tidak bisa mengubah apa pun: keamanannya ada di token GitHub-mu. Jangan bagikan token, dan jangan pakai browser umum.</p></div>';
         }
+        var OTW_DEF = { enabled: false, tone: "green", until: "", text: {} };
+        function otwHtml() {
+          var o = data.settings.openToWork = Object.assign({}, OTW_DEF, data.settings.openToWork || {});
+          return '<div class="card"><h3>Badge “Open to work”</h3><div class="hint" style="margin-bottom:12px">Pil kecil di bagian atas hero (klik → ke Kontak). Stiker “Available for hire” yang berputar di dekat foto ikut nyala/mati bersamaan.</div>' +
+            '<label class="check"><input type="checkbox" id="otwOn"' + (o.enabled ? " checked" : "") + '> Tampilkan badge</label>' +
+            langField("otw", "Teks badge", o.text) +
+            '<div class="row"><label class="f"><span>Warna status</span><select id="otwTone"><option value="green"' + (o.tone !== "amber" ? " selected" : "") + '>Hijau — sedang terbuka</option><option value="amber"' + (o.tone === "amber" ? " selected" : "") + '>Kuning — terbuka segera / akan datang</option></select></label>' +
+            '<label class="f"><span>Hilang otomatis setelah tanggal <small>(opsional)</small></span><input type="date" id="otwUntil" value="' + esc(o.until) + '"></label></div></div>';
+        }
+        function contactHtml() {
+          var c = data.settings.contact = Object.assign({ endpoint: "", email: "", whatsapp: "" }, data.settings.contact || {});
+          return '<div class="card"><h3>Form kontak</h3><div class="hint" style="margin-bottom:12px">Dipakai form di beranda, tombol “Salin email”, dan tombol cadangan saat pengiriman gagal.</div>' +
+            '<label class="f"><span>Alamat form (Formspree)</span><input type="url" id="cfEnd" value="' + esc(c.endpoint) + '" placeholder="https://formspree.io/f/xxxx"></label>' +
+            '<div class="row"><label class="f"><span>Email</span><input type="text" id="cfMail" value="' + esc(c.email) + '"></label>' +
+            '<label class="f"><span>WhatsApp <small>(angka saja, kode negara, tanpa +)</small></span><input type="text" id="cfWa" value="' + esc(c.whatsapp) + '" placeholder="6282220833878"></label></div></div>';
+        }
+        function bindOtw() {
+          var cf = data.settings.contact;
+          $("#cfEnd").onchange = function () { cf.endpoint = this.value.trim(); touch(); };
+          $("#cfMail").onchange = function () { cf.email = this.value.trim(); touch(); };
+          $("#cfWa").onchange = function () { cf.whatsapp = this.value.replace(/\D/g, ""); this.value = cf.whatsapp; touch(); };
+          var o = data.settings.openToWork;
+          $("#otwOn").onchange = function () { o.enabled = this.checked; touch(); };
+          $("#otwTone").onchange = function () { o.tone = this.value; touch(); };
+          $("#otwUntil").onchange = function () { o.until = this.value; touch(); };
+        }
+        $("#app").addEventListener("input", function (e) {
+          var t = e.target;
+          if (tab === "settings" && t.dataset && t.dataset.lf === "otw") {
+            data.settings.openToWork.text = getL("otw"); touch();
+            var bt = $('[data-lt="otw"][data-l="' + t.dataset.lang + '"]'); if (bt) bt.classList.toggle("filled", !!t.value.trim());
+          }
+        });
+        $("#app").addEventListener("click", function (e) {
+          var lt = e.target.closest("[data-lt]"); if (!lt) return;
+          var n = lt.dataset.lt; $$('[data-lt="' + n + '"]').forEach(function (b) { b.classList.toggle("on", b === lt); });
+          $$('[data-lf="' + n + '"]').forEach(function (x) { x.style.display = x.dataset.lang === lt.dataset.l ? "" : "none"; });
+        });
         function bindSettings() {
+          bindOtw();
           $("#sHP").onchange = function () { data.settings.homeProjects = Math.max(1, +this.value || 3); touch(); };
           $("#sHE").onchange = function () { data.settings.homeExperience = Math.max(1, +this.value || 3); touch(); };
           function readCfg() { cfg.owner = $("#cOwner").value.trim(); cfg.repo = $("#cRepo").value.trim(); cfg.branch = $("#cBranch").value.trim() || "main"; cfg.path = $("#cPath").value.trim() || "data.js"; cfg.token = $("#cToken").value.trim(); }
@@ -337,6 +456,61 @@
           var o = {}; $$('[data-lf="' + name + '"]').forEach(function (e) { var v = e.value.trim(); if (v) o[e.dataset.lang] = v; }); return o;
         }
         function tagsOf(id) { return $(id).value.split(",").map(function (x) { return x.trim(); }).filter(Boolean); }
+/* ───────── Peta (Global Explorer) ───────── */
+        var WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json";
+        var EXTRA_NAMES = ["Singapore", "Malta", "Maldives", "Bahrain", "Vatican City", "Monaco", "Hong Kong", "Macau", "Andorra", "San Marino", "Liechtenstein", "Mauritius", "Seychelles"];
+        var countryNames = EXTRA_NAMES.slice().sort();
+        function fillCountryList() {
+          var dl = $("#countryList"); if (!dl) return;
+          dl.innerHTML = countryNames.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join("");
+        }
+        fetch(WORLD_URL).then(function (r) { return r.json(); }).then(function (t) {
+          var names = t.objects.countries.geometries.map(function (g) { return g.properties && g.properties.name; }).filter(Boolean);
+          var seen = {}; countryNames = names.concat(EXTRA_NAMES).filter(function (n) { var k = n.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }).sort();
+          fillCountryList();
+        }).catch(function () { /* offline: free text still works */ });
+        var TAGS = { home: "Kampung halaman", backpacker: "Backpacker Program", trip: "Perjalanan pribadi" };
+        function travelListHtml() {
+          var arr = data.travel;
+          var h = '<div class="bar"><div><h2>Peta — Global Explorer</h2><div class="hint">Negara di daftar ini menyala di globe pada bagian “Jelajah Dunia”. Urutan = urutan chip di situs.</div></div>' +
+            '<button class="btn primary" data-act="add">+ Tambah negara</button></div>';
+          if (!arr.length) return h + '<div class="empty">Belum ada negara. Bagian peta otomatis tersembunyi kalau daftar kosong.</div>';
+          return h + arr.map(function (it, i) {
+            var thumb = it.image ? '<div class="thumb" style="background-image:url(' + esc(previews[it.image] || it.image) + ')"></div>' : "";
+            return '<div class="item" data-i="' + i + '">' + thumb + '<div class="meta"><div class="t">' + esc(it.title) + '</div><div class="s">' + esc([it.year, TAGS[it.tag] || it.tag].filter(Boolean).join(" · ")) + "</div></div>" +
+              '<div class="acts"><button class="btn sm" data-act="up" title="Naik">↑</button><button class="btn sm" data-act="down" title="Turun">↓</button>' +
+              '<button class="btn sm" data-act="edit">Edit</button><button class="btn sm danger" data-act="del">Hapus</button></div></div>';
+          }).join("");
+        }
+        function openTravelEditor(idx) {
+          var isNew = idx == null, it = isNew ? { id: "t" + Date.now().toString(36), title: "", year: "", tag: "trip", story: {}, image: "" } : JSON.parse(JSON.stringify(data.travel[idx]));
+          editing = { kind: "travel", idx: idx, item: it };
+          var h = "<h3>" + (isNew ? "Tambah negara" : "Edit negara") + "</h3>" +
+            '<label class="f"><span>Negara <small>(ketik untuk mencari — nama bahasa Inggris, sesuai peta)</small></span><input type="text" id="tCountry" list="countryList" value="' + esc(it.title) + '" placeholder="mis. Japan"><datalist id="countryList"></datalist></label>' +
+            '<div class="row"><label class="f"><span>Tahun / periode</span><input type="text" id="tYear" value="' + esc(it.year) + '" placeholder="2025"></label>' +
+            '<label class="f"><span>Label</span><select id="tTag"><option value="">(tanpa label)</option>' + Object.keys(TAGS).map(function (k) { return '<option value="' + k + '"' + (it.tag === k ? " selected" : "") + ">" + TAGS[k] + "</option>"; }).join("") + "</select></label></div>" +
+            langField("story", "Cerita singkat", it.story, true) +
+            '<label class="f"><span>Foto <small>(opsional: URL, path di repo, atau upload)</small></span><input type="text" id="fImg" value="' + esc(it.image || "") + '"></label>' +
+            '<div class="imgbox"><img id="imgPrev" alt=""><button type="button" class="btn sm" id="upBtn">Upload foto…</button><button type="button" class="btn sm" id="clrImg">Hapus foto</button></div>' +
+            '<div class="row" style="margin-top:14px"><label class="f"><span>Latitude <small>(opsional — untuk negara kecil yang tidak ada di peta)</small></span><input type="text" id="tLat" value="' + esc(it.lat == null ? "" : it.lat) + '" placeholder="1.35"></label>' +
+            '<label class="f"><span>Longitude</span><input type="text" id="tLon" value="' + esc(it.lon == null ? "" : it.lon) + '" placeholder="103.82"></label></div>' +
+            '<div class="foot"><button type="button" class="btn" id="mCancel">Batal</button><button type="button" class="btn primary" id="mSave">Simpan</button></div>';
+          $("#modal").innerHTML = h; $("#modalBg").classList.add("open"); fillCountryList(); updPrev();
+        }
+        function saveTravel() {
+          var ed = editing, it = ed.item, name = $("#tCountry").value.trim();
+          if (!name) return toast("Pilih atau ketik nama negara.", true);
+          var la = $("#tLat").value.trim(), lo = $("#tLon").value.trim();
+          if ((la && isNaN(+la)) || (lo && isNaN(+lo)) || (!!la !== !!lo)) return toast("Latitude dan longitude harus berupa angka dan diisi berpasangan.", true);
+          it.title = name; it.year = $("#tYear").value.trim(); it.tag = $("#tTag").value; it.story = getL("story");
+          var img = $("#fImg").value.trim(); if (img) it.image = img; else delete it.image;
+          if (la) { it.lat = +la; it.lon = +lo; } else { delete it.lat; delete it.lon; }
+          var AL = { "czech republic": "czechia", "united states": "united states of america", usa: "united states of america", uk: "united kingdom", uae: "united arab emirates" }, nk = AL[name.toLowerCase()] || name.toLowerCase();
+          var known = countryNames.some(function (n) { return n.toLowerCase() === nk; });
+          if (ed.idx == null) data.travel.push(it); else data.travel[ed.idx] = it;
+          touch(); closeEditor(); render();
+          toast(!known && !la ? "Tersimpan, tapi nama ini tidak ada di daftar peta: tampil di chip, tapi tanpa titik di globe kecuali lat/lon diisi." : "Tersimpan ke draft. Jangan lupa Publish.", !known && !la, 6000);
+        }
         function blank(kind) {
           return kind === "projects"
             ? { id: "p" + Date.now().toString(36), category: "web", title: {}, desc: {}, tags: [], badge: { icon: "fas fa-code", label: "" }, github: "", demo: "", isNew: true, color1: "#0a2540", color2: "#0891b2", icon: "fas fa-globe" }
@@ -348,6 +522,7 @@
           return out;
         }
         function openEditor(kind, idx) {
+          if (kind === "travel") return openTravelEditor(idx);
           var isNew = idx == null, it = isNew ? blank(kind) : JSON.parse(JSON.stringify(data[kind][idx]));
           editing = { kind: kind, idx: idx, item: it, presets: kind === "experience" ? typePresets() : null };
           var h = "";
@@ -435,6 +610,7 @@
         };
 
         function saveEditor() {
+          if (editing.kind === "travel") return saveTravel();
           var ed = editing, it = ed.item, title = getL("title");
           if (!title.en && !title.id) return toast("Judul wajib diisi (minimal ID atau EN).", true);
           it.title = title; it.desc = getL("desc"); it.tags = tagsOf("#fTags");
