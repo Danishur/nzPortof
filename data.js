@@ -671,7 +671,7 @@ window.PORTFOLIO_DATA = {
     "homeProjects": 4,
     "homeExperience": 3,
     "openToWork": {
-      "enabled": false,
+      "enabled": true,
       "tone": "green",
       "until": "",
       "text": {
@@ -680,6 +680,11 @@ window.PORTFOLIO_DATA = {
         "ja": "2027年1月からインターン・正社員の機会を募集中",
         "ar": "متاح لفرص التدريب والعمل بدوام كامل من يناير 2027"
       }
+    },
+    "contact": {
+      "endpoint": "https://formspree.io/f/manrpwwd",
+      "email": "urneizzhe@gmail.com",
+      "whatsapp": "6282220833878"
     }
   },
   "cv": {
@@ -877,5 +882,27 @@ window.PORTFOLIO_DATA = {
         "link": ""
       }
     ]
-  }
+  },
+  "travel": [
+    {
+      "id": "t1",
+      "title": "Indonesia",
+      "year": "",
+      "tag": "home",
+      "story": {
+        "id": "Kampung halaman — Mojokerto, Jawa Timur.",
+        "en": "Home — Mojokerto, East Java.",
+        "ja": "故郷 — 東ジャワ州モジョケルト。",
+        "ar": "الوطن — موجوكيرتو، جاوة الشرقية."
+      },
+      "image": ""
+    },
+    {
+      "id": "tmxfeyo4f",
+      "title": "Malaysia",
+      "year": "2025",
+      "tag": "backpacker",
+      "story": {}
+    }
+  ]
 };
