@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Link preview (WhatsApp, LinkedIn, Telegram, X). Ganti alamat situs di bawah kalau kamu pakai domain sendiri. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Danish Ubaidillah Ramadhan" />
+    <meta property="og:title" content="Danish Ubaidillah Ramadhan — Software Developer" />
+    <meta property="og:description" content="Software Developer — Flutter, Laravel, React & Full-Stack Web. Lihat project, pengalaman, dan perjalanan saya." />
+    <meta property="og:url" content="https://nzportof-nishas.urneizzhe.workers.dev/" />
+    <meta property="og:image" content="https://nzportof-nishas.urneizzhe.workers.dev/assets/images/og-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Danish Ubaidillah Ramadhan — Software Developer" />
+    <meta name="twitter:image" content="https://nzportof-nishas.urneizzhe.workers.dev/assets/images/og-card.jpg" />
     <meta
       name="description"
       content="Danish Ubaidillah Ramadhan — Software Developer & Global Explorer"
@@ -309,10 +321,17 @@
             </div>
             <div class="hero-photo-wrap">
               <div class="hero-photo-inner">
-                <img
-                  src="assets/images/mocha.png"
-                  alt="Danish Ubaidillah Ramadhan"
-                />
+                <picture>
+                  <source srcset="assets/images/mocha.webp" type="image/webp" />
+                  <img
+                    src="assets/images/mocha.jpg"
+                    alt="Danish Ubaidillah Ramadhan"
+                    width="475"
+                    height="413"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </picture>
               </div>
             </div>
             <div class="avail-float">

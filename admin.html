@@ -217,7 +217,7 @@
           var draft = safeJSON(localStorage.getItem(LS.draft));
           if (draft && draft.data) {
             data = draft.data; pending = draft.pending || {};
-            Object.keys(pending).forEach(function (p) { previews[p] = "data:image/jpeg;base64," + pending[p]; });
+            Object.keys(pending).forEach(function (p) { previews[p] = "data:image/" + (/\.webp$/.test(p) ? "webp" : "jpeg") + ";base64," + pending[p]; });
             dirty = true;
           } else {
             try { data = await loadRemote(); } catch (e) { data = null; }
@@ -601,9 +601,11 @@
           try {
             var im = await new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = URL.createObjectURL(f); });
             var sc = Math.min(1, 1200 / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
-            var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
-            var url = c.toDataURL("image/jpeg", 0.85), name = f.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
-            var path = "assets/images/uploads/" + name + "-" + Date.now().toString(36) + ".jpg";
+            var ctx = c.getContext("2d"); ctx.drawImage(im, 0, 0, c.width, c.height);
+            var url = c.toDataURL("image/webp", 0.85), ext = "webp";
+            if (url.indexOf("data:image/webp") !== 0) { var c2 = document.createElement("canvas"); c2.width = c.width; c2.height = c.height; var x2 = c2.getContext("2d"); x2.fillStyle = "#fff"; x2.fillRect(0, 0, c.width, c.height); x2.drawImage(im, 0, 0, c.width, c.height); url = c2.toDataURL("image/jpeg", 0.85); ext = "jpg"; }
+            var name = f.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "image";
+            var path = "assets/images/uploads/" + name + "-" + Date.now().toString(36) + "." + ext;
             pending[path] = url.split(",")[1]; previews[path] = url; $("#fImg").value = path; updPrev();
             toast("Gambar siap. Akan di-upload saat Publish.");
           } catch (err) { toast("Gagal memproses gambar.", true); }
