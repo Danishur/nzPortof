@@ -139,7 +139,7 @@
         const SCRAMBLE_BASE = 550; // ms dasar
         const SCRAMBLE_PER_CHAR = 35; // ms tambahan per huruf
         const SEL = [
-          ".nav-link", ".drawer-link", ".btn", ".cvx-btn", ".filter-btn", ".github-btn", ".exp-link", ".back-link",
+          ".nav-link", ".drawer-link", ".marquee-item", ".btn", ".cvx-btn", ".filter-btn", ".github-btn", ".exp-link", ".back-link",
           ".tech-tag", ".exp-tag", ".proj-badge", ".lang-option", ".drawer-soc-label",
           "a", "button", "label", "[role=button]", ".hero-badge", ".exp-date-badge", ".exp-type", ".hero-stat-label", ".about-stat-label",
         ].join(",");
@@ -148,7 +148,7 @@
           [".skill-item", "span:not(.skill-pct)"], [".skill-item2", "span:not(.skill-pct)"],
         ];
         function textNodes(el) {
-          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() ? 1 : 2) });
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() && !(n.parentElement && n.parentElement.closest(".star")) ? 1 : 2) });
           const out = [];
           while (w.nextNode()) out.push(w.currentNode);
           return out;
