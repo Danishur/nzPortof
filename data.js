@@ -903,6 +903,27 @@ window.PORTFOLIO_DATA = {
       "year": "2025",
       "tag": "backpacker",
       "story": {}
+    },
+    {
+      "id": "tmxff1l5m",
+      "title": "China",
+      "year": "2025",
+      "tag": "backpacker",
+      "story": {}
+    },
+    {
+      "id": "tmxff2nbc",
+      "title": "Egypt",
+      "year": "2025",
+      "tag": "backpacker",
+      "story": {}
+    },
+    {
+      "id": "tmxff2xv0",
+      "title": "Morocco",
+      "year": "2025",
+      "tag": "backpacker",
+      "story": {}
     }
   ]
 };
