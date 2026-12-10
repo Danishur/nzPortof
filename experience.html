@@ -216,15 +216,25 @@
     </aside>
 
     <main>
-      <section class="section exp-section" style="padding-top:140px">
-        <div class="container">
+      <section class="section journal-page" style="padding-top:140px">
+        <div class="container journal">
           <a href="index.html#experience" class="back-link"><i class="fas fa-arrow-left"></i><span data-i18n="page.back">Kembali ke Beranda</span></a>
-          <div class="section-header">
-            <span class="section-kicker" data-i18n="section.exp.kicker">Portfolio</span>
-            <h2 class="section-title reveal" data-i18n="section.exp.title">Title</h2>
-            <p class="section-sub reveal reveal-delay-1" data-i18n="section.exp.sub"></p>
-          </div>
-          <div class="timeline" id="timeline"></div>
+          <header class="journal-head">
+            <span class="section-kicker" data-i18n="section.exp.kicker">Experience</span>
+            <h1 class="journal-title"><span class="jt-a" data-i18n="journal.title.a">Tempat saya bekerja dan</span> <em class="jt-b" data-i18n="journal.title.b">belajar</em></h1>
+            <p class="journal-sub" data-i18n="journal.sub">Magang, freelance, dan pelatihan IT.</p>
+          </header>
+          <div id="journal"></div>
+          <section class="journal-cta reveal">
+            <span class="section-kicker" data-i18n="journal.cta.kicker">Langkah berikutnya</span>
+            <h2 class="jr-cta-title"><span data-i18n="journal.cta.a">Ayo bangun</span> <em data-i18n="journal.cta.b">sesuatu</em> <span data-i18n="journal.cta.c">bersama.</span></h2>
+            <p class="jr-cta-sub" data-i18n="journal.cta.sub">Ceritakan project kamu.</p>
+            <div class="jr-cta-actions">
+              <a class="btn btn-primary" href="index.html#contact"><i class="fas fa-paper-plane"></i><span data-i18n="journal.cta.btn">Mulai project</span></a>
+              <button type="button" class="btn btn-outline" id="jrCopy"><i class="far fa-copy"></i><span class="jr-email"></span><small data-i18n="journal.cta.copy">Klik untuk salin email</small></button>
+            </div>
+            <div class="jr-clock" id="jrClock"></div>
+          </section>
         </div>
       </section>
     </main>
@@ -306,9 +316,11 @@
     </footer>
 
     <script src="assets/render.js"></script>
+    <script src="assets/journal.js"></script>
     <script src="assets/page.js"></script>
     <script src="assets/i18n.js"></script>
     <script src="assets/motion.js"></script>
     <script src="assets/palette.js"></script>
+    <script src="assets/fun.js"></script>
   </body>
 </html>

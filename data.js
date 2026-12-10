@@ -675,10 +675,10 @@ window.PORTFOLIO_DATA = {
       "tone": "green",
       "until": "",
       "text": {
-        "id": "Terbuka untuk freelance, magang & kerja remote (WFH)",
-        "en": "Open to freelance, internships & remote (WFH) work",
-        "ja": "フリーランス・インターン・リモートワークの機会を募集中",
-        "ar": "متاح للعمل الحر والتدريب والعمل عن بُعد"
+        "id": "Terbuka untuk magang & kerja penuh waktu mulai Januari 2027",
+        "en": "Open to internships & full-time roles from January 2027",
+        "ja": "2027年1月からインターン・正社員の機会を募集中",
+        "ar": "متاح لفرص التدريب والعمل بدوام كامل من يناير 2027"
       }
     },
     "contact": {
@@ -881,7 +881,9 @@ window.PORTFOLIO_DATA = {
         "detail": "",
         "link": ""
       }
-    ]
+    ],
+    "pdf": "assets/cv/Danish-Ubaidillah-Ramadhan-CV.pdf",
+    "pdfV": 1796873463
   },
   "travel": [
     {

@@ -57,7 +57,8 @@
     root.setAttribute("aria-label", "Curriculum Vitae");
     root.innerHTML =
       '<div class="cvx-bar"><span class="cvx-title">Curriculum Vitae</span><div class="cvx-acts">' +
-      '<button type="button" class="cvx-btn" id="cvPrint"><i class="fas fa-print"></i> PDF</button>' +
+      '<button type="button" class="cvx-btn" id="cvDl"><i class="fas fa-download"></i> PDF</button>' +
+      '<button type="button" class="cvx-btn" id="cvPrint" aria-label="Print" title="Print"><i class="fas fa-print"></i></button>' +
       '<button type="button" class="cvx-btn" id="cvClose" aria-label="Close"><i class="fas fa-times"></i></button></div></div>' +
       '<div class="cvx-scroll"><article class="cv-paper" id="cvPaper"></article></div>';
     document.body.appendChild(root);
@@ -66,6 +67,7 @@
     });
     root.querySelector("#cvClose").addEventListener("click", function () { window.closeCVModal(); });
     root.querySelector("#cvPrint").addEventListener("click", function () { window.print(); });
+    root.querySelector("#cvDl").addEventListener("click", function () { if (window.downloadCV) window.downloadCV(); else window.print(); });
   }
   window.openCVModal = function () {
     if (!root) build();

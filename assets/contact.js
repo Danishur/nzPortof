@@ -61,6 +61,39 @@
     fb.hidden = false;
   }
 
+  /* ---- send animation stage (envelope closes -> plane flies -> check + confetti) ---- */
+  var box = form.closest(".contact-form-box");
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var stage = document.createElement("div");
+  stage.className = "send-stage"; stage.setAttribute("aria-live", "polite");
+  stage.innerHTML =
+    '<div class="ss-scene">' +
+      '<svg class="ss-trail" viewBox="0 0 240 170" aria-hidden="true"><path d="M120 96 C 165 84, 195 40, 285 -50"/></svg>' +
+      '<svg class="ss-env" viewBox="0 0 120 90" aria-hidden="true"><rect class="ss-body" x="6" y="22" width="108" height="62" rx="8"/><path class="ss-fold" d="M6 30 L60 62 L114 30"/><path class="ss-flap" d="M6 22 L60 56 L114 22 Z"/></svg>' +
+      '<svg class="ss-plane" viewBox="0 0 64 64" aria-hidden="true"><path d="M3 5 L61 32 L3 59 L16 32 Z"/><path class="fold" d="M16 32 L61 32"/></svg>' +
+    '</div><div class="ss-cap"></div>' +
+    '<div class="ss-donebox"><svg class="ss-check" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M24 41 L35 52 L57 29"/></svg>' +
+    '<h3 class="ss-title"></h3><p class="ss-sub"></p><button type="button" class="btn btn-outline ss-again"></button></div>' +
+    '<div class="ss-burst" aria-hidden="true"></div>';
+  box.appendChild(stage);
+  function stageText() {
+    stage.querySelector(".ss-cap").textContent = tr("form.sending");
+    stage.querySelector(".ss-title").textContent = tr("form.done.title");
+    stage.querySelector(".ss-sub").textContent = tr("form.done.sub");
+    stage.querySelector(".ss-again").textContent = tr("form.done.again");
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function stageSet(cls) { box.classList.remove("ss-pack", "ss-fly", "ss-done"); if (cls) { box.classList.add("ss-on", cls); } else box.classList.remove("ss-on"); }
+  function burst() {
+    var host = stage.querySelector(".ss-burst"), cols = ["#ff6b35", "#00c9e0", "#22c55e", "#fbbf24", "#a78bfa"], h = "";
+    for (var i = 0; i < 22; i++) {
+      var ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.4, dist = 90 + Math.random() * 110;
+      h += '<i style="--x:' + Math.round(Math.cos(ang) * dist) + "px;--y:" + Math.round(Math.sin(ang) * dist - 20) + "px;--rot:" + Math.round(Math.random() * 540) + "deg;--c:" + cols[i % cols.length] + ";--d:" + Math.round(Math.random() * 140) + ";--r:" + (i % 3 ? "50%" : "2px") + '"></i>';
+    }
+    host.innerHTML = h;
+  }
+  stage.querySelector(".ss-again").addEventListener("click", function () { stageSet(null); msg.className = "form-msg"; });
+
   /* ---- submit ---- */
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -68,25 +101,35 @@
     var bad = validate();
     if (bad) {
       bad.focus();
-      var box = form.closest(".contact-form-box"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
       return;
     }
     var last = +sessionStorage.getItem("cf.last") || 0;
     if (Date.now() - last < 30000) { showMsg("form.error.wait", "error"); return; }
-    setBtn("sending");
+    var fd = new FormData(form), t0 = Date.now(), ok = false, status = 0;
+    setBtn("sending"); stageText();
+    if (!still) stageSet("ss-pack");
     try {
-      var res = await fetch(C.endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      var res = await fetch(C.endpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+      status = res.status;
       var j = {};
       try { j = await res.clone().json(); } catch (x) { /* non-JSON reply */ }
-      if (res.ok && j.ok !== false && !j.error) {
-        sessionStorage.setItem("cf.last", Date.now());
-        form.reset(); setBtn("sent"); showMsg("form.success", "success");
-        if (window.console) console.info("[contact] terkirim ke Formspree", res.status, j);
-      } else if (res.status === 429) { setBtn("idle"); showMsg("form.error.wait", "error"); }
-      else throw new Error("HTTP " + res.status);
+      ok = res.ok && j.ok !== false && !j.error;
+      if (window.console) console.info("[contact]", ok ? "terkirim ke Formspree" : "ditolak", status, j);
     } catch (err) {
       if (window.console) console.warn("[contact] gagal kirim:", err);
-      setBtn("idle"); showMsg("form.error.generic", "error"); showFallback();
+    }
+    if (!still) await sleep(Math.max(0, 1150 - (Date.now() - t0)));
+    if (ok) {
+      sessionStorage.setItem("cf.last", Date.now());
+      form.reset(); setBtn("idle"); msg.className = "form-msg";
+      if (!still) { stageSet("ss-fly"); window.dispatchEvent(new Event("contact:fly")); await sleep(1050); }
+      burst(); stageSet("ss-done"); window.dispatchEvent(new Event("contact:sent"));
+      stage.querySelector(".ss-again").focus({ preventScroll: true });
+    } else {
+      stageSet(null); setBtn("idle");
+      if (status === 429) showMsg("form.error.wait", "error");
+      else { showMsg("form.error.generic", "error"); showFallback(); }
     }
   });
 
@@ -107,6 +150,7 @@
       a.href = "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(tr("form.wa.hello"));
     });
     document.querySelectorAll(".field-err").forEach(function (x) { x.textContent = tr(x.dataset.k); });
+    if (typeof stageText === "function") stageText();
     if (msg.dataset.k && msg.className.indexOf("form-msg ") === 0) msg.textContent = tr(msg.dataset.k);
   }
   window.addEventListener("langchange", sync);

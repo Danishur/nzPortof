@@ -66,10 +66,12 @@
     });
 
     add("actions", tr("pal.a.cv"), "cv resume curriculum vitae riwayat", "fa-file-lines", function () { if (window.openCVModal) window.openCVModal(); else location.href = "index.html?cv=1"; }, { def: true, key: "pal.a.cv" });
+    add("actions", tr("cv.download"), "download unduh cv pdf resume curriculum", "fa-download", function () { if (window.downloadCV) window.downloadCV(); }, { def: true, key: "cv.download" });
     add("actions", tr("pal.a.theme"), "theme tema dark light gelap terang mode", "fa-circle-half-stroke", function () { var b = document.getElementById("themeBtn"); if (b) b.click(); }, { def: true, key: "pal.a.theme" });
     [["id", "🇮🇩", "Indonesia"], ["en", "🇬🇧", "English"], ["ja", "🇯🇵", "日本語"], ["ar", "🇸🇦", "العربية"]].forEach(function (l) {
       add("actions", tr("pal.a.lang") + ": " + l[2], "language bahasa " + l[2], "fa-language", function () { if (window.setLanguage) window.setLanguage(l[0]); }, { sub: l[1] });
     });
+    add("actions", tr("pal.a.sound"), "sound suara audio bunyi mute", "fa-volume-high", function () { if (window.siteSound) window.siteSound.toggle(); }, { key: "pal.a.sound" });
     add("actions", tr("pal.a.copy"), "email copy salin " + C.email, "fa-copy", copyEmail, { sub: C.email, def: true, key: "pal.a.copy" });
     add("actions", tr("pal.a.contact"), "contact kontak pesan message form hubungi", "fa-paper-plane", function () { goSection("contact"); }, { def: true, key: "pal.a.contact" });
     add("actions", tr("pal.a.github"), "github code repo", "fab fa-github", function () { window.open(link("github"), "_blank", "noopener"); });

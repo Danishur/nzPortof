@@ -144,7 +144,7 @@
           "a", "button", "label", "[role=button]", ".hero-badge", ".exp-date-badge", ".exp-type", ".hero-stat-label", ".about-stat-label",
         ].join(",");
         const HOSTS = [
-          [".project-card", ".project-title"], [".exp-card", ".exp-title"], [".hl-item", "h4"],
+          [".project-card", ".project-title"], [".exp-card", ".exp-title"], [".jr-row", ".jr-title"], [".hl-item", "h4"],
           [".skill-item", "span:not(.skill-pct)"], [".skill-item2", "span:not(.skill-pct)"],
         ];
         function textNodes(el) {
