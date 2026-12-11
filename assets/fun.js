@@ -214,6 +214,7 @@
       requestAnimationFrame(frame);
     })(t0);
   }
+  window.siteEggs = { flutter: eggFlutter, laravel: eggLaravel, dart: eggDart, hireme: eggHire, konami: matrix, rainbow: rainbow };
   var buf = "", konami = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"], kpos = 0;
   document.addEventListener("keydown", function (e) {
     if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -240,7 +241,7 @@
     var box = document.createElement("div"); box.className = "egg-hint"; box.setAttribute("aria-hidden", "true");
     box.innerHTML = '<span class="eh-pre">&gt;</span> <span class="eh-text"></span><span class="eh-cur">▌</span>'; ft.appendChild(box);
     var el = box.querySelector(".eh-text"), n = 0, idx = 0, run = false, timer = null;
-    var lines = [function () { return "// psst… this site has hidden things  [" + foundList().length + "/" + EGGS.length + "]"; }, "// hint: type a framework I love", "// hint: type a language I code in", "// hint: tap the logo a few times", "// hint: ↑ ↑ ↓ ↓ ← → ← → B A", "// hint: type what I'd love to hear from you"];
+    var lines = [function () { return "// psst… this site has hidden things  [" + foundList().length + "/" + EGGS.length + "]"; }, "// hint: type a framework I love", "// hint: type a language I code in", "// hint: tap the logo a few times", "// hint: ↑ ↑ ↓ ↓ ← → ← → B A", "// hint: type what I'd love to hear from you", "// hint: the terminal knows a few secret commands"];
     function text() { var l = lines[idx % lines.length]; return typeof l === "function" ? l() : l; }
     hintCount = function () { if (reduce || idx % lines.length === 0) el.textContent = text(); };
     if (reduce) { el.textContent = text(); return; }

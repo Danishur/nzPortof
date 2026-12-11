@@ -20,7 +20,7 @@
   function flash(el) { el.classList.remove("flash-hit"); void el.offsetWidth; el.classList.add("flash-hit"); setTimeout(function () { el.classList.remove("flash-hit"); }, 1800); }
   function goSection(id) {
     var el = onHome && document.getElementById(id);
-    if (el) { scrollToEl(el); try { history.replaceState(null, "", "#" + id); } catch (e) { /* ignore */ } } else location.href = "index.html#" + id;
+    if (el) { scrollToEl(el); try { history.replaceState(null, "", "#" + id); } catch (e) { /* ignore */ } if (id === "terminal" && matchMedia("(hover: hover)").matches) setTimeout(function () { var ti = document.getElementById("termInput"); if (ti) ti.focus({ preventScroll: true }); }, 700); } else location.href = "index.html#" + id;
   }
   function jump(domId, page) {
     var el = document.getElementById(domId);
@@ -46,7 +46,7 @@
       items.push({ group: group, label: label, labelN: norm(label), hay: norm(label + " " + (extra || "") + " " + (o.key ? all4(o.key) : "")), icon: icon, run: run, sub: o.sub || "", def: !!o.def });
     }
     var gN = tr("pal.g.nav");
-    [["home", "nav.home", "fa-house"], ["about", "nav.about", "fa-user"], ["skills", "nav.skills", "fa-code"], ["projects", "nav.projects", "fa-folder-open"],
+    [["home", "nav.home", "fa-house"], ["about", "nav.about", "fa-user"], ["skills", "nav.skills", "fa-code"], ["terminal", "section.term.title", "fa-terminal"], ["projects", "nav.projects", "fa-folder-open"],
      ["experience", "nav.experience", "fa-briefcase"], ["travel", "section.travel.title", "fa-earth-asia"], ["contact", "nav.contact", "fa-envelope"]].forEach(function (n) {
       add("nav", tr(n[1]), n[0] + " section bagian halaman", n[2], function () { goSection(n[0]); }, { def: true, key: n[1] });
     });
