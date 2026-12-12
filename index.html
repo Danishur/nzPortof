@@ -1111,24 +1111,47 @@
       );
       document.querySelectorAll(".reveal").forEach((r) => ro.observe(r));
 
-      /* ── PARTICLE NETWORK ── */
+      /* ── PARTICLE NETWORK (optimised: one loop per canvas, pauses off-screen, lighter on phones) ── */
+      const IS_TOUCH = matchMedia("(hover: none), (pointer: coarse)").matches;
+      const SMALL_SCREEN = matchMedia("(max-width: 768px)").matches;
       function createParticleNetwork(canvasId, sectionEl) {
         const canvas = document.getElementById(canvasId);
-        if (!canvas) return;
+        if (!canvas || !sectionEl || canvas._net) return;
+        canvas._net = true;
         const ctx = canvas.getContext("2d");
-        let W,
-          H,
-          particles = [];
-        const COUNT = 100,
-          CONNECT = 160,
-          SPEED = 0.45;
+        let W = 0, H = 0, particles = [], running = false, last = 0, visible = false;
+        const COUNT = SMALL_SCREEN ? 38 : 105,
+          CONNECT = SMALL_SCREEN ? 105 : 155,
+          SPEED = 0.45,
+          FRAME_MS = SMALL_SCREEN ? 34 : 0,
+          LV = 8;
+        const RGB = { orange: "255,107,53", cyan: "0,201,224" };
+        let dark = document.documentElement.getAttribute("data-theme") === "dark";
+        const sprite = {}, lineCol = { orange: [], cyan: [] }, buckets = { orange: [], cyan: [] };
+        for (let l = 0; l < LV; l++) {
+          buckets.orange.push([]); buckets.cyan.push([]);
+          const a = Math.min(1, (l + 0.5) / LV);
+          lineCol.orange.push("rgba(" + RGB.orange + "," + a.toFixed(3) + ")");
+          lineCol.cyan.push("rgba(" + RGB.cyan + "," + a.toFixed(3) + ")");
+        }
+        function buildSprites() {
+          ["orange", "cyan"].forEach((t) => {
+            const c = document.createElement("canvas");
+            c.width = c.height = 64;
+            const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+            g.addColorStop(0, "rgba(" + RGB[t] + "," + (dark ? 0.4 : 0.62) + ")");
+            g.addColorStop(1, "rgba(" + RGB[t] + ",0)");
+            x.fillStyle = g; x.fillRect(0, 0, 64, 64); sprite[t] = c;
+          });
+        }
+        buildSprites();
+        new MutationObserver(() => {
+          dark = document.documentElement.getAttribute("data-theme") === "dark"; buildSprites();
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
         function resize() {
           W = canvas.width = sectionEl.offsetWidth;
           H = canvas.height = sectionEl.offsetHeight;
-          particles.forEach((p) => {
-            if (p.x > W) p.x = Math.random() * W;
-            if (p.y > H) p.y = Math.random() * H;
-          });
+          particles.forEach((p) => { if (p.x > W) p.x = Math.random() * W; if (p.y > H) p.y = Math.random() * H; });
         }
         class Particle {
           constructor() {
@@ -1140,120 +1163,70 @@
             this.type = Math.random() > 0.5 ? "orange" : "cyan";
           }
           update() {
-            this.x += this.vx;
-            this.y += this.vy;
+            this.x += this.vx; this.y += this.vy;
             if (this.x < 0 || this.x > W) this.vx *= -1;
             if (this.y < 0 || this.y > H) this.vy *= -1;
           }
         }
-        for (let i = 0; i < COUNT; i++) particles.push(new Particle());
-        function getColor(type, alpha) {
-          const dark =
-            document.documentElement.getAttribute("data-theme") === "dark";
-          const a = dark ? alpha : Math.min(1, alpha * 1.6);
-          return type === "orange"
-            ? `rgba(255,107,53,${a})`
-            : `rgba(0,201,224,${a})`;
-        }
-        function draw() {
+        function render() {
           ctx.clearRect(0, 0, W, H);
+          const k = dark ? 1 : 1.6, C2 = CONNECT * CONNECT;
+          for (const t in buckets) for (let l = 0; l < LV; l++) buckets[t][l].length = 0;
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
             p.update();
-            const glow = ctx.createRadialGradient(
-              p.x,
-              p.y,
-              0,
-              p.x,
-              p.y,
-              p.r * 4,
-            );
-            glow.addColorStop(0, getColor(p.type, 0.35));
-            glow.addColorStop(1, getColor(p.type, 0));
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
-            ctx.fillStyle = glow;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = getColor(p.type, 0.95);
-            ctx.fill();
+            ctx.drawImage(sprite[p.type], p.x - p.r * 4, p.y - p.r * 4, p.r * 8, p.r * 8);
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+            ctx.fillStyle = "rgba(" + RGB[p.type] + ",0.95)"; ctx.fill();
             for (let j = i + 1; j < particles.length; j++) {
-              const q = particles[j];
-              const dx = p.x - q.x,
-                dy = p.y - q.y;
-              const dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < CONNECT) {
-                const alpha = Math.pow(1 - dist / CONNECT, 1.4) * 0.75;
-                const grad = ctx.createLinearGradient(p.x, p.y, q.x, q.y);
-                grad.addColorStop(0, getColor(p.type, alpha));
-                grad.addColorStop(1, getColor(q.type, alpha));
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
-                ctx.lineTo(q.x, q.y);
-                ctx.strokeStyle = grad;
-                ctx.lineWidth = dist < CONNECT * 0.4 ? 1.5 : 1;
-                ctx.stroke();
+              const q = particles[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+              if (d2 < C2) {
+                const alpha = Math.pow(1 - Math.sqrt(d2) / CONNECT, 1.4) * 0.75 * k;
+                buckets[p.type][Math.min(LV - 1, (alpha * LV) | 0)].push(p.x, p.y, q.x, q.y);
               }
             }
           }
-          requestAnimationFrame(draw);
+          ctx.lineWidth = 1.1;
+          for (const t in buckets) for (let l = 0; l < LV; l++) {
+            const seg = buckets[t][l]; if (!seg.length) continue;
+            ctx.beginPath();
+            for (let s = 0; s < seg.length; s += 4) { ctx.moveTo(seg[s], seg[s + 1]); ctx.lineTo(seg[s + 2], seg[s + 3]); }
+            ctx.strokeStyle = lineCol[t][l]; ctx.stroke();
+          }
         }
-        resize();
+        function loop(now) {
+          if (!running) return;
+          requestAnimationFrame(loop);
+          if (FRAME_MS && now - last < FRAME_MS) return;
+          last = now; render();
+        }
+        function sync() {
+          const want = visible && !document.hidden;
+          if (want && !running) { running = true; requestAnimationFrame(loop); } else if (!want) running = false;
+        }
+        for (let n = 0; n < COUNT; n++) particles.push(new Particle());
+        resize(); render();
         new ResizeObserver(resize).observe(sectionEl);
-        draw();
-        sectionEl.addEventListener(
-          "mousemove",
-          (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const mx = e.clientX - rect.left,
-              my = e.clientY - rect.top;
-            particles.forEach((p) => {
-              const dx = p.x - mx,
-                dy = p.y - my,
-                dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < 100) {
-                const force = (100 - dist) / 100;
-                p.vx += (dx / dist) * force * 0.6;
-                p.vy += (dy / dist) * force * 0.6;
-                const maxV = 3,
-                  spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-                if (spd > maxV) {
-                  p.vx = (p.vx / spd) * maxV;
-                  p.vy = (p.vy / spd) * maxV;
-                }
-              }
-            });
-          },
-          { passive: true },
-        );
+        new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: "120px" }).observe(sectionEl);
+        document.addEventListener("visibilitychange", sync);
+        if (!IS_TOUCH) sectionEl.addEventListener("mousemove", (e) => {
+          const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          particles.forEach((p) => {
+            const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 100 && dist > 0) {
+              const force = (100 - dist) / 100;
+              p.vx += (dx / dist) * force * 0.6; p.vy += (dy / dist) * force * 0.6;
+              const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+              if (spd > 3) { p.vx = (p.vx / spd) * 3; p.vy = (p.vy / spd) * 3; }
+            }
+          });
+        }, { passive: true });
       }
       createParticleNetwork("hero-canvas", document.getElementById("home"));
       createParticleNetwork("skills-canvas", document.getElementById("skills"));
-      createParticleNetwork("hero-canvas", document.getElementById("home"));
-
-      createParticleNetwork("skills-canvas", document.getElementById("skills"));
-
-      createParticleNetwork(
-        "contact-canvas",
-        document.getElementById("contact"),
-      );
+      createParticleNetwork("contact-canvas", document.getElementById("contact"));
     </script>
     <script>
-      /* ─────────────────────────────
-   PARTICLE NETWORK (placeholder)
-──────────────────────────── */
-      function createParticleNetwork(canvasId, sectionEl) {
-        // isi sesuai punyamu
-      }
-
-      createParticleNetwork("hero-canvas", document.getElementById("home"));
-      createParticleNetwork("skills-canvas", document.getElementById("skills"));
-      createParticleNetwork(
-        "contact-canvas",
-        document.getElementById("contact"),
-      );
-
       /* ─────────────────────────────
    CURSOR + PARTICLE SYSTEM
 ──────────────────────────── */
@@ -1376,7 +1349,7 @@
         }
       }
 
-      animate();
+      if (!IS_TOUCH) animate();
 
       /* ─────────────────────────────
    HOVER EFFECT (OPTIMIZED)
@@ -1445,7 +1418,14 @@
         { passive: true },
       );
 
+      let touchRunning = false;
+      document.addEventListener(
+        "touchstart",
+        () => { if (!touchRunning) { touchRunning = true; requestAnimationFrame(animateTouchEffects); } },
+        { passive: true },
+      );
       function animateTouchEffects() {
+        if (!touchParticles.length) { touchRunning = false; tctx.clearRect(0, 0, w, h); return; }
         requestAnimationFrame(animateTouchEffects);
 
         tctx.clearRect(0, 0, w, h);
@@ -1502,7 +1482,6 @@
         }
       }
 
-      animateTouchEffects();
     </script>
     <script>
       const orbitBig = document.querySelector(".cursor-orbit-big");
@@ -1544,7 +1523,7 @@
         satellite.style.top = p.y + Math.sin(t) * r + "px";
       }
 
-      orbitAnimate();
+      if (!IS_TOUCH) orbitAnimate();
     </script>
     <script>
       const satellites = [
@@ -1583,7 +1562,7 @@
         });
       }
 
-      orbitAnimate();
+      if (!IS_TOUCH) orbitAnimate();
     </script>
     <script>
       /* ── Skill bar animate on scroll ── */

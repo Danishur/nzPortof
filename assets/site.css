@@ -3137,3 +3137,14 @@
       .term-chip { padding: 7px 14px; border-radius: 100px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); font-family: var(--font-mono, monospace); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
       .term-chip:hover { border-color: var(--primary); color: var(--primary); }
       @media (max-width: 640px) { .term-win { font-size: 0.8rem; } .term-out { height: 300px; padding: 12px 12px 4px; } .term-in { padding: 8px 12px 14px; } .term-in input { font-size: 16px; } }
+
+      /* ── Performance: lighter effects on touch devices / phones ── */
+      @media (hover: none), (pointer: coarse) {
+        #cursor-trail, .cursor-core, .cursor-orbit-big, .cursor-orbit-big-2, .cursor-satellite { display: none !important; }
+      }
+      @media (max-width: 768px) {
+        *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        .skill-icon, .skill-item i, .skill-item2 i { animation: none !important; }
+        .globe-box::before { filter: none; opacity: 0.5; }
+        .pal { background: rgba(6, 9, 14, 0.9); }
+      }

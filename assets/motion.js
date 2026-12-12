@@ -114,13 +114,19 @@
         addEventListener("resize", measure);
         measure();
         let lastY = scrollY, vel = 0;
-        function marqueeLoop() {
+        let mqVisible = true, mqLast = 0;
+        const mqEl = document.querySelector(".marquee-wrap");
+        if (mqEl) new IntersectionObserver((es) => { mqVisible = es[0].isIntersecting; }, { rootMargin: "80px" }).observe(mqEl);
+        function marqueeLoop(now) {
           requestAnimationFrame(marqueeLoop);
+          if (!mqVisible) return;
+          if (!finePointer && now - mqLast < 33) return;
+          mqLast = now;
           const dy = scrollY - lastY;
           lastY = scrollY;
           vel += (dy - vel) * 0.12;
           const boost = Math.min(Math.abs(vel), 45) * 0.35;
-          const skew = clamp(vel * -0.25, -8, 8);
+          const skew = finePointer ? clamp(vel * -0.25, -8, 8) : 0;
           rows.forEach((r) => {
             if (!r.w) return;
             r.x -= r.dir * (0.9 + boost);
@@ -197,7 +203,7 @@
           }, { threshold: 0.6 });
           const targets = finePointer
             ? ".section-kicker"
-            : ".section-kicker, .section-title, .project-title, .exp-title, .hl-item h4, .hero-actions .btn";
+            : ".section-kicker";
           document.querySelectorAll(targets).forEach((k) => viewIO.observe(k));
         }
 
