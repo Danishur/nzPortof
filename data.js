@@ -668,7 +668,7 @@ window.PORTFOLIO_DATA = {
     }
   ],
   "settings": {
-    "homeProjects": 2,
+    "homeProjects": 4,
     "homeExperience": 3,
     "openToWork": {
       "enabled": true,
