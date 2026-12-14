@@ -508,6 +508,7 @@
             langField("story", "Cerita singkat", it.story, true) +
             '<label class="f"><span>Foto <small>(opsional: URL, path di repo, atau upload)</small></span><input type="text" id="fImg" value="' + esc(it.image || "") + '"></label>' +
             '<div class="imgbox"><img id="imgPrev" alt=""><button type="button" class="btn sm" id="upBtn">Upload foto…</button><button type="button" class="btn sm" id="clrImg">Hapus foto</button></div>' +
+            '<label class="f"><span>Kode negara 2 huruf <small>(opsional, untuk animasi bendera — mis. id, jp, tr)</small></span><input type="text" id="tIso" maxlength="2" value="' + esc(it.iso || "") + '" placeholder="otomatis dari nama"></label>' +
             '<div class="row" style="margin-top:14px"><label class="f"><span>Latitude <small>(opsional — untuk negara kecil yang tidak ada di peta)</small></span><input type="text" id="tLat" value="' + esc(it.lat == null ? "" : it.lat) + '" placeholder="1.35"></label>' +
             '<label class="f"><span>Longitude</span><input type="text" id="tLon" value="' + esc(it.lon == null ? "" : it.lon) + '" placeholder="103.82"></label></div>' +
             '<div class="foot"><button type="button" class="btn" id="mCancel">Batal</button><button type="button" class="btn primary" id="mSave">Simpan</button></div>';
@@ -518,6 +519,9 @@
           if (!name) return toast("Pilih atau ketik nama negara.", true);
           var la = $("#tLat").value.trim(), lo = $("#tLon").value.trim();
           if ((la && isNaN(+la)) || (lo && isNaN(+lo)) || (!!la !== !!lo)) return toast("Latitude dan longitude harus berupa angka dan diisi berpasangan.", true);
+          var iso = $("#tIso").value.trim().toLowerCase();
+          if (iso && !/^[a-z]{2}$/.test(iso)) return toast("Kode negara harus 2 huruf (contoh: id).", true);
+          if (iso) it.iso = iso; else delete it.iso;
           it.title = name; it.year = $("#tYear").value.trim(); it.tag = $("#tTag").value; it.story = getL("story");
           var img = $("#fImg").value.trim(); if (img) it.image = img; else delete it.image;
           if (la) { it.lat = +la; it.lon = +lo; } else { delete it.lat; delete it.lon; }

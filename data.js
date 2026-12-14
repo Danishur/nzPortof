@@ -705,7 +705,7 @@ window.PORTFOLIO_DATA = {
         },
         {
           "label": "Portfolio",
-          "url": "https://nzportof-nishas.urneizzhe.workers.dev/"
+          "url": "https://nishasportof.vercel.app/"
         }
       ]
     },

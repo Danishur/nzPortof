@@ -71,7 +71,9 @@
     experience: { d: "term.d.experience", run: function () {
       return (D.experience || []).map(function (e, i) { return "  " + DIM(pad(String(i + 1).padStart(2, "0"), 4)) + DIM(pad(e.date || "", 24)) + K(tl(e.title)) + DIM(" @ " + (e.company || "")) + (e.ongoing ? OK("  ● now") : ""); }); } },
     countries: { d: "term.d.countries", run: function () {
-      var l = (D.travel || []).map(function (c) { return c.title; }); return [K(String(l.length)) + " " + DIM(tr("travel.countries")), esc(l.join(", "))]; } },
+      var l = (D.travel || []).map(function (c) { return c.title; });
+      if (window.siteEggs && window.siteEggs.countries) setTimeout(window.siteEggs.countries, 800);
+      return [K(String(l.length)) + " " + DIM(tr("travel.countries")), esc(l.join(", "))]; } },
     contact: { d: "term.d.contact", run: function () {
       var gh = link(/github/i, "https://github.com/Danishur"), ig = link(/instagram/i, "https://www.instagram.com/ur.neizzhe/");
       return [K("email    ") + '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a>", K("github   ") + A(gh), K("instagram") + " " + A(ig), K("whatsapp ") + A("https://wa.me/" + C.whatsapp, "+" + C.whatsapp), "", DIM("open contact → " + tr("pal.a.contact"))]; } },
@@ -96,6 +98,12 @@
     date: { d: "term.d.date", run: function () {
       var loc = { id: "id-ID", en: "en-GB", ja: "ja-JP", ar: "ar" }[lang()] || "en-GB";
       return [esc(new Date().toLocaleString(loc, { timeZone: "Asia/Jakarta", dateStyle: "full", timeStyle: "medium" })) + " WIB"]; } },
+    cursor: { d: "term.d.cursor", run: function (a) {
+      var c = window.siteCursor; if (!c) return [DIM("cursor: desktop only (mouse)")];
+      var want = (a[0] || "").toLowerCase(), list = c.list();
+      if (!want) return [K("cursor") + " " + esc(c.get()) + DIM("   (" + list.join(" | ") + ")")];
+      if (!c.set(want)) return [ER("cursor: ") + DIM(list.join(" | "))];
+      return [OK("✓ ") + "cursor → " + esc(want)]; } },
     ls: { d: "term.d.ls", run: function () { return [K("about  skills  projects/  experience/  countries  contact  ") + DIM("cv.pdf")]; } },
     clear: { d: "term.d.clear", run: function () { outEl.innerHTML = ""; return null; } },
     sudo: { hidden: true, run: function (a) {
@@ -145,7 +153,6 @@
       var m = Object.keys(CMDS).filter(function (n) { return !CMDS[n].hidden && n.indexOf(t) === 0; });
       if (m.length === 1) input.value = m[0] + " "; else if (m.length > 1) chain = chain.then(function () { line(DIM(m.join("   "))); });
     } else if (e.key.toLowerCase() === "l" && e.ctrlKey) { e.preventDefault(); outEl.innerHTML = ""; }
-    e.stopPropagation();
   });
   win.addEventListener("mousedown", function (e) { if (e.target.closest("a, button")) return; setTimeout(function () { input.focus({ preventScroll: true }); }, 0); });
   ["help", "about", "skills", "projects", "experience", "countries", "contact", "cv", "clear"].forEach(function (n) {

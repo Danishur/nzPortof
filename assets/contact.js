@@ -108,6 +108,7 @@
     if (Date.now() - last < 30000) { showMsg("form.error.wait", "error"); return; }
     var fd = new FormData(form), t0 = Date.now(), ok = false, status = 0;
     setBtn("sending"); stageText();
+    if (window.cursorBusy) window.cursorBusy(true);
     if (!still) stageSet("ss-pack");
     try {
       var res = await fetch(C.endpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
@@ -120,6 +121,7 @@
       if (window.console) console.warn("[contact] gagal kirim:", err);
     }
     if (!still) await sleep(Math.max(0, 1150 - (Date.now() - t0)));
+    if (window.cursorBusy) window.cursorBusy(false);
     if (ok) {
       sessionStorage.setItem("cf.last", Date.now());
       form.reset(); setBtn("idle"); msg.className = "form-msg";

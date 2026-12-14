@@ -72,6 +72,7 @@
       add("actions", tr("pal.a.lang") + ": " + l[2], "language bahasa " + l[2], "fa-language", function () { if (window.setLanguage) window.setLanguage(l[0]); }, { sub: l[1] });
     });
     add("actions", tr("pal.a.sound"), "sound suara audio bunyi mute", "fa-volume-high", function () { if (window.siteSound) window.siteSound.toggle(); }, { key: "pal.a.sound" });
+    add("actions", tr("pal.a.cursor"), "cursor kursor mouse roket rocket pointer", "fa-rocket", function () { if (window.siteCursor) toast("Cursor: " + window.siteCursor.next()); else toast("Cursor: desktop only"); }, { key: "pal.a.cursor" });
     add("actions", tr("pal.a.copy"), "email copy salin " + C.email, "fa-copy", copyEmail, { sub: C.email, def: true, key: "pal.a.copy" });
     add("actions", tr("pal.a.contact"), "contact kontak pesan message form hubungi", "fa-paper-plane", function () { goSection("contact"); }, { def: true, key: "pal.a.contact" });
     add("actions", tr("pal.a.github"), "github code repo", "fab fa-github", function () { window.open(link("github"), "_blank", "noopener"); });

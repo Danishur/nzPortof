@@ -113,23 +113,26 @@
         addEventListener("load", measure);
         addEventListener("resize", measure);
         measure();
-        let lastY = scrollY, vel = 0;
+        let lastY = scrollY, vel = 0, mqPrev = 0;
+        const MARQUEE_BASE = 38; /* px per second: calm drift. Lower = slower */
         let mqVisible = true, mqLast = 0;
         const mqEl = document.querySelector(".marquee-wrap");
-        if (mqEl) new IntersectionObserver((es) => { mqVisible = es[0].isIntersecting; }, { rootMargin: "80px" }).observe(mqEl);
+        if (mqEl) new IntersectionObserver((es) => { mqVisible = es[0].isIntersecting; if (!mqVisible) mqPrev = 0; }, { rootMargin: "80px" }).observe(mqEl);
         function marqueeLoop(now) {
           requestAnimationFrame(marqueeLoop);
           if (!mqVisible) return;
           if (!finePointer && now - mqLast < 33) return;
           mqLast = now;
+          const dt = mqPrev ? Math.min(64, now - mqPrev) : 16;
+          mqPrev = now;
           const dy = scrollY - lastY;
           lastY = scrollY;
-          vel += (dy - vel) * 0.12;
-          const boost = Math.min(Math.abs(vel), 45) * 0.35;
-          const skew = finePointer ? clamp(vel * -0.25, -8, 8) : 0;
+          vel += (dy / dt * 1000 - vel) * 0.1; /* scroll speed, px/s */
+          const boost = Math.min(Math.abs(vel), 2400) * 0.08; /* gentle speed-up while scrolling */
+          const skew = finePointer ? clamp(vel * -0.004, -6, 6) : 0;
           rows.forEach((r) => {
             if (!r.w) return;
-            r.x -= r.dir * (0.9 + boost);
+            r.x -= r.dir * (MARQUEE_BASE + boost) * dt / 1000;
             if (r.x <= -r.w) r.x += r.w;
             if (r.x > 0) r.x -= r.w;
             r.el.style.transform = "translate3d(" + r.x + "px,0,0) skewX(" + skew + "deg)";
@@ -141,7 +144,8 @@
         /* 5. Text scramble ("code" glitch) - hover on desktop, tap + scroll-in on touch devices */
         const glyphs = "!<>-_\\/[]{}=+*^?#01";
         /* Atur kecepatan efek di sini: SCRAMBLE_SPEED 1 = normal, 1.5 = lebih lambat, 0.7 = lebih cepat */
-        const SCRAMBLE_SPEED = 1.4;
+        const SCRAMBLE_SPEED = finePointer ? 2.2 : 1.4; /* laptop = lebih pelan, HP tetap */
+        const SCRAMBLE_MAX = finePointer ? 2100 : 1300;
         const SCRAMBLE_BASE = 550; // ms dasar
         const SCRAMBLE_PER_CHAR = 35; // ms tambahan per huruf
         const SEL = [
@@ -170,7 +174,7 @@
           if (lock) el.style.minWidth = el.offsetWidth + "px";
           const t0 = performance.now();
           const len = finals.reduce((n, t) => n + t.trim().length, 0);
-          const dur = Math.min(1300, (SCRAMBLE_BASE + len * SCRAMBLE_PER_CHAR) * SCRAMBLE_SPEED);
+          const dur = Math.min(SCRAMBLE_MAX, (SCRAMBLE_BASE + len * SCRAMBLE_PER_CHAR) * SCRAMBLE_SPEED);
           const iv = setInterval(() => {
             const p = Math.min(1, (performance.now() - t0) / dur);
             nodes.forEach((n, k) => {

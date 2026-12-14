@@ -8,13 +8,13 @@
     <meta property="og:site_name" content="Danish Ubaidillah Ramadhan" />
     <meta property="og:title" content="Danish Ubaidillah Ramadhan — Software Developer" />
     <meta property="og:description" content="Software Developer — Flutter, Laravel, React & Full-Stack Web. Lihat project, pengalaman, dan perjalanan saya." />
-    <meta property="og:url" content="https://nzportof-nishas.urneizzhe.workers.dev/" />
-    <meta property="og:image" content="https://nzportof-nishas.urneizzhe.workers.dev/assets/images/og-card.jpg" />
+    <meta property="og:url" content="https://nishasportof.vercel.app/" />
+    <meta property="og:image" content="https://nishasportof.vercel.app/assets/images/og-card.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Danish Ubaidillah Ramadhan — Software Developer" />
-    <meta name="twitter:image" content="https://nzportof-nishas.urneizzhe.workers.dev/assets/images/og-card.jpg" />
+    <meta name="twitter:image" content="https://nishasportof.vercel.app/assets/images/og-card.jpg" />
     <meta
       name="description"
       content="Danish Ubaidillah Ramadhan — Software Developer & Global Explorer"
@@ -923,6 +923,7 @@
     <script src="assets/contact.js"></script>
     <script src="assets/globe.js"></script>
     <script src="assets/palette.js"></script>
+    <script src="assets/cursor.js"></script>
     <script src="assets/fun.js"></script>
     <script src="assets/terminal.js"></script>
     <script>
@@ -1122,7 +1123,7 @@
         let W = 0, H = 0, particles = [], running = false, last = 0, visible = false;
         const COUNT = SMALL_SCREEN ? 38 : 105,
           CONNECT = SMALL_SCREEN ? 105 : 155,
-          SPEED = 0.45,
+          SPEED = 27, /* px per second (about the same calm drift as before: +-13 px/s per axis) */
           FRAME_MS = SMALL_SCREEN ? 34 : 0,
           LV = 8;
         const RGB = { orange: "255,107,53", cyan: "0,201,224" };
@@ -1157,24 +1158,29 @@
           constructor() {
             this.x = Math.random() * (W || 800);
             this.y = Math.random() * (H || 600);
-            this.vx = (Math.random() - 0.5) * SPEED;
-            this.vy = (Math.random() - 0.5) * SPEED;
+            this.bx = (Math.random() - 0.5) * SPEED; /* calm base drift (px/s) */
+            this.by = (Math.random() - 0.5) * SPEED;
+            this.ex = 0; this.ey = 0; /* extra push from the mouse (decays back to calm) */
             this.r = Math.random() * 2 + 1.5;
             this.type = Math.random() > 0.5 ? "orange" : "cyan";
           }
-          update() {
-            this.x += this.vx; this.y += this.vy;
-            if (this.x < 0 || this.x > W) this.vx *= -1;
-            if (this.y < 0 || this.y > H) this.vy *= -1;
+          update(dt) {
+            const s = dt / 1000, f = Math.exp(-dt / 900);
+            this.ex *= f; this.ey *= f;
+            this.x += (this.bx + this.ex) * s; this.y += (this.by + this.ey) * s;
+            if (this.x < 0) { this.x = 0; this.bx = Math.abs(this.bx); this.ex = Math.abs(this.ex); }
+            else if (this.x > W) { this.x = W; this.bx = -Math.abs(this.bx); this.ex = -Math.abs(this.ex); }
+            if (this.y < 0) { this.y = 0; this.by = Math.abs(this.by); this.ey = Math.abs(this.ey); }
+            else if (this.y > H) { this.y = H; this.by = -Math.abs(this.by); this.ey = -Math.abs(this.ey); }
           }
         }
-        function render() {
+        function render(dt) {
           ctx.clearRect(0, 0, W, H);
           const k = dark ? 1 : 1.6, C2 = CONNECT * CONNECT;
           for (const t in buckets) for (let l = 0; l < LV; l++) buckets[t][l].length = 0;
           for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
-            p.update();
+            p.update(dt);
             ctx.drawImage(sprite[p.type], p.x - p.r * 4, p.y - p.r * 4, p.r * 8, p.r * 8);
             ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);
             ctx.fillStyle = "rgba(" + RGB[p.type] + ",0.95)"; ctx.fill();
@@ -1198,14 +1204,16 @@
           if (!running) return;
           requestAnimationFrame(loop);
           if (FRAME_MS && now - last < FRAME_MS) return;
-          last = now; render();
+          const dt = last ? Math.min(60, now - last) : 16;
+          last = now; render(dt);
         }
         function sync() {
           const want = visible && !document.hidden;
-          if (want && !running) { running = true; requestAnimationFrame(loop); } else if (!want) running = false;
+          if (want && !running) { running = true; last = 0; requestAnimationFrame(loop); } else if (!want) running = false;
         }
         for (let n = 0; n < COUNT; n++) particles.push(new Particle());
-        resize(); render();
+        resize(); render(0);
+        canvas._particles = particles;
         new ResizeObserver(resize).observe(sectionEl);
         new IntersectionObserver((es) => { visible = es[0].isIntersecting; sync(); }, { rootMargin: "120px" }).observe(sectionEl);
         document.addEventListener("visibilitychange", sync);
@@ -1215,9 +1223,9 @@
             const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx * dx + dy * dy);
             if (dist < 100 && dist > 0) {
               const force = (100 - dist) / 100;
-              p.vx += (dx / dist) * force * 0.6; p.vy += (dy / dist) * force * 0.6;
-              const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-              if (spd > 3) { p.vx = (p.vx / spd) * 3; p.vy = (p.vy / spd) * 3; }
+              p.ex += (dx / dist) * force * 28; p.ey += (dy / dist) * force * 28;
+              const spd = Math.sqrt(p.ex * p.ex + p.ey * p.ey);
+              if (spd > 70) { p.ex = (p.ex / spd) * 70; p.ey = (p.ey / spd) * 70; }
             }
           });
         }, { passive: true });
@@ -1349,7 +1357,7 @@
         }
       }
 
-      if (!IS_TOUCH) animate();
+      /* old orbit cursor is replaced by assets/cursor.js */
 
       /* ─────────────────────────────
    HOVER EFFECT (OPTIMIZED)
@@ -1523,7 +1531,7 @@
         satellite.style.top = p.y + Math.sin(t) * r + "px";
       }
 
-      if (!IS_TOUCH) orbitAnimate();
+      /* (orbit cursor loop removed) */
     </script>
     <script>
       const satellites = [
@@ -1562,7 +1570,7 @@
         });
       }
 
-      if (!IS_TOUCH) orbitAnimate();
+      /* (orbit cursor loop removed) */
     </script>
     <script>
       /* ── Skill bar animate on scroll ── */
