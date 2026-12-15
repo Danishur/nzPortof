@@ -3168,10 +3168,6 @@
       #rkt.hover .rk-body { transform: scale(1.4); filter: drop-shadow(0 0 5px rgba(0, 201, 224, 0.95)) drop-shadow(0 0 13px rgba(255, 107, 53, 0.85)); }
       #rkt.press .rk-body { transform: scale(0.82); }
       #rkt.hover.press .rk-body { transform: scale(1.12); }
-      .rk-flame { transform-origin: 20px 26px; animation: rkFlame 0.16s ease-in-out infinite alternate; }
-      #rkt.hover .rk-flame { animation-name: rkFlameBig; }
-      @keyframes rkFlame { from { transform: scaleY(0.85); } to { transform: scaleY(1.2); } }
-      @keyframes rkFlameBig { from { transform: scaleY(1.3); } to { transform: scaleY(1.95); } }
       .rk-ring-spin { transform-origin: 20px 20px; animation: rkSpin 3s linear infinite; }
       .rk-load { position: absolute; left: -4px; top: -4px; width: 48px; height: 48px; opacity: 0; transition: opacity 0.2s; overflow: visible; }
       .rk-load circle { fill: none; stroke-width: 3.2; stroke-linecap: round; }
@@ -3183,7 +3179,7 @@
       @keyframes rkPulse { from { transform: scale(0.2); opacity: 1; } to { transform: scale(2.3); opacity: 0; } }
       @keyframes rkRay { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-6px) scaleY(0.4); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-38px) scaleY(1); } }
       #rk-trail { position: fixed; inset: 0; z-index: 10089; pointer-events: none; }
-      @media (prefers-reduced-motion: reduce) { .rk-flame, .rk-ring-spin { animation: none !important; } }
+      @media (prefers-reduced-motion: reduce) { .rk-ring-spin { animation: none !important; } }
 
       /* ── Orbit cursor (default): slow "solar system" around the pointer ── */
       .rk-sys { position: absolute; left: 20px; top: 20px; width: 0; height: 0; display: none; }
@@ -3206,3 +3202,25 @@
       .rk-pl i { position: absolute; left: var(--r); top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(27, 31, 38, 0.28), 0 0 10px var(--c); }
       [data-theme="light"] .rk-ring.r1 { border-color: rgba(8, 145, 178, 0.7); }
       @media (prefers-reduced-motion: reduce) { .rk-ring, .rk-pl { animation: none !important; } }
+
+      /* ── Extra cursor skins: neon ring, blob, sparkle, label, terminal ── */
+      .rkm { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 10095; opacity: 0; transition: opacity 0.15s; will-change: transform; }
+      html.rk-shown .rkm { opacity: 1; }
+      html.rk-text .rkm { opacity: 0 !important; }
+      .rkm-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b35; box-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
+      .rkm-ring { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ff6b35; transition: width 0.2s, height 0.2s, background 0.2s, border-color 0.2s; }
+      .rkm-ring.on { width: 64px; height: 64px; background: rgba(255, 107, 53, 0.15); border-color: #00c9e0; }
+      .rkm-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; border-top-color: #00c9e0; opacity: 0; animation: rkSpin 0.8s linear infinite; }
+      html.rk-busy .rkm-ring::after { opacity: 1; }
+      .rkm-blob { width: 56px; height: 56px; border-radius: 50%; background: #fff; mix-blend-mode: difference; transition: width 0.25s, height 0.25s; }
+      .rkm-blob.on { width: 110px; height: 110px; }
+      .rkm-pill { min-width: 14px; height: 14px; padding: 0; border-radius: 99px; background: #ff6b35; color: #fff; font: 600 12px system-ui, sans-serif; display: grid; place-items: center; white-space: nowrap; box-shadow: 0 4px 14px rgba(255, 107, 53, 0.45); transition: height 0.25s, padding 0.25s, min-width 0.25s; }
+      .rkm-pill.on { height: 34px; padding: 0 16px; min-width: 34px; }
+      .rkm-term { width: 10px; height: 20px; background: #00c9e0; animation: rkBlink 1s steps(2) infinite; transition: width 0.2s, background 0.2s; }
+      .rkm-term.on { width: 26px; background: #ff6b35; }
+      @keyframes rkBlink { 50% { opacity: 0; } }
+      @keyframes rkOpPulse { from { opacity: 1; } to { opacity: 0.4; } }
+      html.rk-busy .rkm-blob, html.rk-busy .rkm-pill { animation: rkOpPulse 0.7s ease-in-out infinite alternate; }
+      html.rk-busy .rkm-term { animation-duration: 0.3s; }
+      .rkm-cv { position: fixed; inset: 0; pointer-events: none; z-index: 10089; }
+      @media (prefers-reduced-motion: reduce) { .rkm-term, .rkm-ring::after { animation: none; } }
