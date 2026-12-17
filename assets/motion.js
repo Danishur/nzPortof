@@ -164,7 +164,7 @@
           return out;
         }
         function scramble(el) {
-          if (!el || reduce || el._s || document.documentElement.dir === "rtl") return;
+          if (!el || reduce || el._s) return;
           const nodes = textNodes(el);
           if (!nodes.length) return;
           const finals = nodes.map((n) => n.nodeValue);
